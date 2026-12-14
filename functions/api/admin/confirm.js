@@ -17,29 +17,12 @@ function constantTimeMatch(a, b) {
 async function sendWhatsAppConfirmation(context, row) {
   const accessToken = context.env.WHATSAPP_ACCESS_TOKEN || "";
   const phoneNumberId = context.env.WHATSAPP_PHONE_NUMBER_ID || "";
+  const templateName = context.env.WHATSAPP_TEMPLATE_NAME || "";
+  const templateLanguage = context.env.WHATSAPP_TEMPLATE_LANGUAGE || "de_DE";
 
   if (!accessToken) return { sent: false, reason: "WhatsApp access token not configured" };
   if (!phoneNumberId) return { sent: false, reason: "WhatsApp sender not configured" };
-
-  const firstName = String(row.first_name || "").trim();
-  const slot = String(row.slot || "");
-
-  let body;
-  let buttonTitle = "";
-  let buttonId = "";
-  if (slot === "19:30") {
-    body =
-      `Hey ${firstName}! :) Danke für deine Zahlung! Wir sehen uns am 31.12.2026 um 19:30 Uhr.\n\n` +
-      `Bis dann! 🍾\n21.12. Rückerstattung bei Absage. Bei Ausfall auch danach`;
-    buttonTitle = "Rückerstattung";
-    buttonId = "refund";
-  } else {
-    body =
-      `Hey ${firstName}! :) Wir freuen uns, dass du ab 21:30 Uhr am 31.12. dabei bist.\n` +
-      `Bitte bringe selbst Getränke mit.\n\nBis dann! 🍾`;
-    buttonTitle = "Bis dann";
-    buttonId = "confirmed";
-  }
+  if (!templateName) return { sent: false, reason: "WhatsApp template not configured" };
 
   const response = await fetch(
     `https://graph.facebook.com/v23.0/${encodeURIComponent(phoneNumberId)}/messages`,
@@ -53,23 +36,11 @@ async function sendWhatsAppConfirmation(context, row) {
         messaging_product: "whatsapp",
         recipient_type: "individual",
         to: row.phone.replace(/\D/g, ""),
-        type: "interactive",
-        interactive: {
-          type: "button",
-          header: {
-            type: "video",
-            video: {
-              link: "https://wild.felix-augustin-25.workers.dev/wild.mp4"
-            }
-          },
-          body: { text: body },
-          action: {
-            buttons: buttonTitle
-              ? [{ type: "reply", reply: { id: buttonId, title: buttonTitle } }]
-              : []
-          }
-        },
-        category: "utility"
+        type: "template",
+        template: {
+          name: templateName,
+          language: { code: templateLanguage }
+        }
       })
     }
   );

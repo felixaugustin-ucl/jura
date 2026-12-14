@@ -1,5 +1,8 @@
 import * as registrations from "../functions/api/registrations.js";
 import * as confirmation from "../functions/api/admin/confirm.js";
+import * as rejection from "../functions/api/admin/reject.js";
+import * as reset from "../functions/api/admin/reset.js";
+import * as proposals from "../functions/api/admin/proposals.js";
 
 export default {
   async fetch(request, env, ctx) {
@@ -23,6 +26,61 @@ export default {
         });
       }
       return confirmation.onRequestPost({ request, env, ctx, params: {} });
+    }
+
+    if (url.pathname === "/api/admin/reject") {
+      if (request.method !== "POST") {
+        return new Response(JSON.stringify({ ok: false, error: "Method not allowed" }), {
+          status: 405,
+          headers: { "content-type": "application/json" }
+        });
+      }
+      return rejection.onRequestPost({ request, env, ctx, params: {} });
+    }
+
+    if (url.pathname === "/api/admin/reset") {
+      if (request.method !== "POST") {
+        return new Response(JSON.stringify({ ok: false, error: "Method not allowed" }), {
+          status: 405,
+          headers: { "content-type": "application/json" }
+        });
+      }
+      return reset.onRequestPost({ request, env, ctx, params: {} });
+    }
+
+    if (url.pathname === "/api/moderator/propose") {
+      if (request.method !== "POST") return new Response(null, { status: 405 });
+      return proposals.onRequestPropose({ request, env, ctx, params: {} });
+    }
+
+    if (url.pathname === "/api/moderator/registrations") {
+      if (request.method !== "GET") return new Response(null, { status: 405 });
+      return proposals.onRequestListModerator({ request, env, ctx, params: {} });
+    }
+
+    if (url.pathname === "/api/admin/proposals") {
+      if (request.method !== "GET") return new Response(null, { status: 405 });
+      return proposals.onRequestListOwner({ request, env, ctx, params: {} });
+    }
+
+    if (url.pathname === "/api/admin/proposal-decide") {
+      if (request.method !== "POST") return new Response(null, { status: 405 });
+      return proposals.onRequestDecide({ request, env, ctx, params: {} });
+    }
+
+    if (url.pathname === "/admin" || url.pathname === "/admin/") {
+      const adminUrl = new URL("/admin.html", request.url);
+      return env.ASSETS.fetch(new Request(adminUrl.toString(), request));
+    }
+
+    if (url.pathname === "/majid" || url.pathname === "/majid/") {
+      const moderatorUrl = new URL("/moderator.html", request.url);
+      return env.ASSETS.fetch(new Request(moderatorUrl.toString(), request));
+    }
+
+    if (url.pathname === "/moderator" || url.pathname === "/moderator/") {
+      const moderatorUrl = new URL("/moderator.html", request.url);
+      return env.ASSETS.fetch(new Request(moderatorUrl.toString(), request));
     }
 
     return env.ASSETS.fetch(request);
