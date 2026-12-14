@@ -2,6 +2,7 @@ import * as registrations from "../functions/api/registrations.js";
 import * as confirmation from "../functions/api/admin/confirm.js";
 import * as rejection from "../functions/api/admin/reject.js";
 import * as reset from "../functions/api/admin/reset.js";
+import * as phoneUpdate from "../functions/api/admin/update-phone.js";
 import * as proposals from "../functions/api/admin/proposals.js";
 
 export default {
@@ -46,6 +47,16 @@ export default {
         });
       }
       return reset.onRequestPost({ request, env, ctx, params: {} });
+    }
+
+    if (url.pathname === "/api/admin/update-phone") {
+      if (request.method !== "POST") {
+        return new Response(JSON.stringify({ ok: false, error: "Method not allowed" }), {
+          status: 405,
+          headers: { "content-type": "application/json" }
+        });
+      }
+      return phoneUpdate.onRequestPost({ request, env, ctx, params: {} });
     }
 
     if (url.pathname === "/api/moderator/propose") {

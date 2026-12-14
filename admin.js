@@ -137,6 +137,14 @@ function renderRegistrations(registrations) {
     rejectButton.disabled = registration.status === "rejected";
 
     actions.append(confirmButton, rejectButton);
+    if (!registration.phone) {
+      const phoneButton = actionButton("Telefon hinzufügen", "", async () => {
+        const phone = window.prompt(`Telefonnummer für ${registration.first_name} ${registration.last_name}`);
+        if (!phone) return;
+        await updatePhoneRegistration(registration.id, phone);
+      });
+      actions.append(phoneButton);
+    }
     if (registration.status === "rejected") {
       const resetButton = actionButton("Zurücksetzen", "", async () => {
         if (!window.confirm(`Ablehnung für ${registration.first_name} ${registration.last_name} zurücksetzen?`)) return;
@@ -158,6 +166,20 @@ async function updateRegistration(path, id, successText) {
       body: JSON.stringify({ password, id })
     });
     dashboardStatus.textContent = successText;
+    await loadRegistrations();
+  } catch (error) {
+    dashboardStatus.textContent = error.message;
+  }
+}
+
+async function updatePhoneRegistration(id, phone) {
+  try {
+    dashboardStatus.textContent = "";
+    await api("/api/admin/update-phone", {
+      method: "POST",
+      body: JSON.stringify({ password, id, phone })
+    });
+    dashboardStatus.textContent = "Telefonnummer gespeichert";
     await loadRegistrations();
   } catch (error) {
     dashboardStatus.textContent = error.message;
