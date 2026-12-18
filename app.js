@@ -312,10 +312,10 @@ const updateScrollState = () => {
       const itemProgress = Math.max(0, Math.min(1, (faqProgress - start) / (end - start)));
       const fadeIn = index === 0 && faqProgress === 0
         ? 1
-        : THREE.MathUtils.smoothstep(itemProgress, 0, 0.12);
-      const fadeOut = THREE.MathUtils.smoothstep(itemProgress, 0.78, 1);
+        : THREE.MathUtils.smoothstep(itemProgress, 0.04, 0.16);
+      const fadeOut = THREE.MathUtils.smoothstep(itemProgress, 0.84, 0.96);
       item.style.opacity = String(fadeIn * (1 - fadeOut));
-      item.style.transform = `translate(-50%, -50%) translateY(${(1 - fadeIn) * 28 - fadeOut * 28}px)`;
+      item.style.transform = `translate(-50%, -50%) translateY(${(1 - fadeIn) * 48 - fadeOut * 48}px)`;
     });
     const joinButton = document.querySelector("#join-button");
     if (joinButton) {

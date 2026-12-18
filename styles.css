@@ -244,7 +244,7 @@ body.has-scrolled .logo-hero {
 }
 
 .faq-section {
-  height: 300vh;
+  height: 420vh;
   padding: 0;
   background: #000;
   color: #fff;
@@ -291,11 +291,14 @@ body.is-faq-active .year-header {
   width: min(820px, 82vw);
   display: grid;
   justify-items: center;
-  gap: clamp(18px, 3vh, 32px);
+  gap: clamp(22px, 4vh, 38px);
   text-align: center;
   opacity: 0;
-  transform: translate(-50%, -50%) translateY(28px);
-  transition: none;
+  transform: translate(-50%, -50%) translateY(48px);
+  transition:
+    opacity 180ms linear,
+    transform 650ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity, transform;
 }
 
 .faq-item h2 {
@@ -317,6 +320,7 @@ body.is-faq-active .year-header {
 
 @media (max-width: 680px) {
   .faq-section {
+    height: 520vh;
     padding-top: 180px;
   }
 
@@ -1026,6 +1030,51 @@ body.is-cta-revealed .join-button {
   color: var(--dialog-text);
   font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
   font-size: 16px;
+}
+
+.phone-fields {
+  display: grid;
+  grid-template-columns: 132px minmax(0, 1fr);
+  gap: 8px;
+}
+
+.phone-fields select,
+.phone-fields input {
+  width: 100%;
+  min-height: 46px;
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  outline: none;
+  background: transparent;
+  color: var(--dialog-text);
+  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font-size: 16px;
+}
+
+.phone-fields select {
+  padding: 10px 8px;
+  appearance: none;
+  -webkit-appearance: none;
+  background: #000;
+  color: #fff;
+  color-scheme: dark;
+  box-shadow: none;
+}
+
+.phone-fields input {
+  padding: 10px 12px;
+}
+
+.phone-fields select:focus,
+.phone-fields input:focus {
+  border-color: var(--dialog-text);
+  box-shadow: 0 0 0 2px rgb(255 255 255 / 12%);
+}
+
+@media (max-width: 480px) {
+  .phone-fields {
+    grid-template-columns: 112px minmax(0, 1fr);
+  }
 }
 
 .field input:focus {
