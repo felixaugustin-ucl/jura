@@ -386,6 +386,8 @@ function scheduleHeroGlitch() {
 
 scheduleHeroGlitch();
 
+window.addEventListener("touchstart", revealJoinButton, { passive: true });
+
 joinButton.addEventListener("click", () => {
   joinDialog.showModal();
   showSignupStep(1);
