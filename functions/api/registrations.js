@@ -45,15 +45,14 @@ export async function onRequestPost(context) {
   if (!firstName || !lastName || !phone || !["19:30", "21:30"].includes(slot)) {
     return json({ ok: false, error: "Invalid registration" }, 422);
   }
-  if (slot === "19:30" && (!Number.isInteger(amount) || amount < 10 || amount > 20)) {
-    return json({ ok: false, error: "Amount must be between 10 and 20" }, 422);
+  if (slot === "19:30" && (!Number.isInteger(amount) || amount < 10 || amount > 30)) {
+    return json({ ok: false, error: "Amount must be between 10 and 30" }, 422);
   }
 
   const id = crypto.randomUUID();
   const createdAt = new Date().toISOString();
-  const confirmed = slot === "21:30";
-  const status = confirmed ? "confirmed" : "pending";
-  const confirmedAt = confirmed ? createdAt : null;
+  const status = "pending";
+  const confirmedAt = null;
 
   await context.env.DB.prepare(
     `INSERT INTO registrations
@@ -62,11 +61,7 @@ export async function onRequestPost(context) {
   ).bind(id, createdAt, firstName, lastName, phone, slot, amount, status, confirmedAt).run();
 
   const whatsappNumber = phone.replace(/\D/g, "");
-  const whatsappMessage = encodeURIComponent(
-    confirmed
-      ? "Deine Teilnahme ist bestätigt. Wir freuen uns auf dich!"
-      : "Danke für deine Anmeldung. Wir bestätigen deine Teilnahme persönlich."
-  );
+  const whatsappMessage = encodeURIComponent("Danke für deine Anmeldung. Wir bestätigen deine Teilnahme persönlich.");
   const whatsappUrl = `https://wa.me/${whatsappNumber}?text=${whatsappMessage}`;
   return json({
     ok: true,

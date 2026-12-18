@@ -4,9 +4,19 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#171717">
-    <title>wild</title>
+    <title>wild - Silvester 2027</title>
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="wild - Silvester 2027">
+    <meta property="og:url" content="https://wild.felix-augustin-25.workers.dev/">
+    <meta property="og:image" content="https://wild.felix-augustin-25.workers.dev/wild-preview-v2.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:type" content="image/png">
+    <meta property="og:video" content="https://wild.felix-augustin-25.workers.dev/wild.mp4">
+    <meta property="og:video:secure_url" content="https://wild.felix-augustin-25.workers.dev/wild.mp4">
+    <meta property="og:video:type" content="video/mp4">
     <link rel="stylesheet" href="styles.css?v=110">
-    <script type="module" src="app.js?v=164"></script>
+    <script type="module" src="app.js?v=167"></script>
   </head>
   <body>
     <main class="start-page">
@@ -88,7 +98,36 @@
             </div>
             <div class="field">
               <label for="phone">Telefonnummer</label>
-              <input id="phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="+49 170 1234567" required>
+              <div class="phone-fields">
+                <label class="visually-hidden" for="country-code">Landesvorwahl</label>
+                <select id="country-code" name="countryCode" autocomplete="tel-country-code" aria-label="Landesvorwahl">
+                  <option value="+49" selected>🇩🇪 DE +49</option>
+                  <option value="+43">🇦🇹 AT +43</option>
+                  <option value="+32">🇧🇪 BE +32</option>
+                  <option value="+55">🇧🇷 BR +55</option>
+                  <option value="+1">🇨🇦 CA +1</option>
+                  <option value="+41">🇨🇭 CH +41</option>
+                  <option value="+86">🇨🇳 CN +86</option>
+                  <option value="+45">🇩🇰 DK +45</option>
+                  <option value="+34">🇪🇸 ES +34</option>
+                  <option value="+358">🇫🇮 FI +358</option>
+                  <option value="+33">🇫🇷 FR +33</option>
+                  <option value="+44">🇬🇧 GB +44</option>
+                  <option value="+30">🇬🇷 GR +30</option>
+                  <option value="+353">🇮🇪 IE +353</option>
+                  <option value="+39">🇮🇹 IT +39</option>
+                  <option value="+81">🇯🇵 JP +81</option>
+                  <option value="+352">🇱🇺 LU +352</option>
+                  <option value="+31">🇳🇱 NL +31</option>
+                  <option value="+47">🇳🇴 NO +47</option>
+                  <option value="+48">🇵🇱 PL +48</option>
+                  <option value="+351">🇵🇹 PT +351</option>
+                  <option value="+46">🇸🇪 SE +46</option>
+                  <option value="+1">🇺🇸 US +1</option>
+                  <option value="+971">🇦🇪 AE +971</option>
+                </select>
+                <input id="phone" name="phone" type="tel" autocomplete="tel-national" inputmode="tel" placeholder="170 1234567" required>
+              </div>
             </div>
           </div>
         </div>
@@ -113,10 +152,10 @@
               <div class="amount-control">
                 <div class="amount-slider">
                   <label class="visually-hidden" for="amount">Dein Betrag</label>
-                  <input id="amount" name="amount" type="range" min="10" max="20" step="1" value="15">
+                  <input id="amount" name="amount" type="range" min="10" max="30" step="1" value="20">
                   <div class="amount-scale" aria-hidden="true">
                     <span>10 €</span>
-                    <span>20 €</span>
+                    <span>30 €</span>
                   </div>
                   <output class="amount-pointer" id="amount-pointer" for="amount" hidden>
                     <span>Ein kleiner Hinweis für dein Gewissen 😄</span>

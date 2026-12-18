@@ -431,10 +431,8 @@ function showSignupStep(step) {
   formStatus.textContent = "";
 
   if (step === 3) {
-    const selectedSlot = document.querySelector('input[name="slot"]:checked')?.value;
-    const needsConfirmation = selectedSlot === "19:30";
-    confirmationPending.hidden = !needsConfirmation;
-    confirmationConfirmed.hidden = needsConfirmation;
+    confirmationPending.hidden = false;
+    confirmationConfirmed.hidden = true;
     signupNext.textContent = "Fertig";
   } else {
     signupNext.textContent = "Weiter";
@@ -443,6 +441,7 @@ function showSignupStep(step) {
 
 function resetSignupForm() {
   joinForm.reset();
+  savedRegistrationId = null;
   signupStep = 1;
   joinDialog.classList.remove("show-slot-description");
   signupSteps.forEach((panel) => {
@@ -458,7 +457,7 @@ function resetSignupForm() {
     amountPointer.hidden = true;
     amountPointer.style.left = "50%";
   }
-  if (amountInput) amountInput.value = "15";
+  if (amountInput) amountInput.value = "20";
   updateSlot();
 }
 
@@ -466,7 +465,7 @@ function updateSlot() {
   const selectedSlot = document.querySelector('input[name="slot"]:checked')?.value;
   const isPaidSlot = selectedSlot === "19:30";
   if (slotDescription) slotDescription.textContent = slotDescriptions[selectedSlot] || "";
-  subtotal.textContent = isPaidSlot ? "15,00 €" : "0,00 €";
+  subtotal.textContent = isPaidSlot ? "20,00 €" : "0,00 €";
   paymentAmount.hidden = !isPaidSlot;
   if (amountInput) amountInput.disabled = !isPaidSlot;
   if (isPaidSlot && amountInput) {
@@ -479,7 +478,7 @@ function updatePaymentLink() {
   const values = new FormData(joinForm);
   const firstName = String(values.get("firstName") || "").trim();
   const lastName = String(values.get("lastName") || "").trim();
-  const amount = amountInput ? Number(amountInput.value) : 15;
+  const amount = amountInput ? Number(amountInput.value) : 20;
   const note = [firstName, lastName].filter(Boolean).join(" ");
   const encodedNote = encodeURIComponent(note);
   paymentUrl = `https://revolut.me/felix_augustin?amount=${Math.round(amount * 100)}&currency=EUR&note=${encodedNote}`;
@@ -537,31 +536,10 @@ amountInput.addEventListener("input", () => {
   updatePaymentLink();
 });
 
-joinForm.addEventListener("submit", (event) => {
-  event.preventDefault();
-  if (signupStep === 1) {
-    const values = new FormData(joinForm);
-    const firstName = String(values.get("firstName") || "").trim();
-    const lastName = String(values.get("lastName") || "").trim();
-    const phone = String(values.get("phone") || "").trim();
+let savedRegistrationId = null;
 
-    if (!firstName || !lastName || !phone) {
-      formStatus.textContent = "Bitte Vorname, Nachname und Telefonnummer eingeben.";
-      return;
-    }
-
-    showSignupStep(2);
-    return;
-  }
-
-  if (signupStep === 2) {
-    const selectedSlot = document.querySelector('input[name="slot"]:checked')?.value;
-    if (selectedSlot === "19:30") {
-      window.open(paymentUrl, "_blank", "noopener,noreferrer");
-    }
-    showSignupStep(3);
-    return;
-  }
+async function saveRegistration() {
+  if (savedRegistrationId) return;
 
   const values = new FormData(joinForm);
   const registration = {
@@ -570,25 +548,62 @@ joinForm.addEventListener("submit", (event) => {
     phone: String(values.get("phone") || "").trim(),
     slot: String(values.get("slot") || ""),
     amount: String(values.get("slot") || "") === "19:30" ? Number(values.get("amount")) : 0,
-    status: String(values.get("slot") || "") === "19:30" ? "pending" : "confirmed"
+    status: "pending"
   };
 
-  fetch("/api/registrations", {
+  const response = await fetch("/api/registrations", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(registration)
-  }).then(async (response) => {
-    const payload = await response.json();
-    if (!response.ok) throw new Error(payload.error || "Registrierung konnte nicht gespeichert werden.");
-    localStorage.setItem("participant", JSON.stringify({ ...registration, id: payload.id, status: payload.status }));
-  }).catch((error) => {
-    formStatus.textContent = error.message;
-  }).finally(() => {
-    joinDialog.close();
-    resetSignupForm();
-    joinButton.textContent = "bin dabei!";
-    joinButton.setAttribute("aria-label", "Teilnahme angemeldet");
   });
+  const payload = await response.json();
+  if (!response.ok) throw new Error(payload.error || "Registrierung konnte nicht gespeichert werden.");
+
+  savedRegistrationId = payload.id;
+  localStorage.setItem("participant", JSON.stringify({ ...registration, id: payload.id, status: payload.status }));
+}
+
+joinForm.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  if (signupStep === 1) {
+    const values = new FormData(joinForm);
+    const firstName = String(values.get("firstName") || "").trim();
+    const lastName = String(values.get("lastName") || "").trim();
+    const phone = String(values.get("phone") || "").replace(/\D/g, "");
+    const countryCode = String(values.get("countryCode") || "+49");
+    const normalizedPhone = `${countryCode}${phone.replace(/^0+/, "")}`;
+
+    if (!firstName || !lastName || phone.length < 6) {
+      formStatus.textContent = "Bitte Vorname, Nachname und Telefonnummer eingeben.";
+      return;
+    }
+    joinForm.elements.phone.value = normalizedPhone;
+
+    showSignupStep(2);
+    return;
+  }
+
+  if (signupStep === 2) {
+    const selectedSlot = document.querySelector('input[name="slot"]:checked')?.value;
+    signupNext.disabled = true;
+    try {
+      await saveRegistration();
+      if (selectedSlot === "19:30") {
+        window.open(paymentUrl, "_blank", "noopener,noreferrer");
+      }
+      showSignupStep(3);
+    } catch (error) {
+      formStatus.textContent = error.message;
+    } finally {
+      signupNext.disabled = false;
+    }
+    return;
+  }
+
+  joinDialog.close();
+  resetSignupForm();
+  joinButton.textContent = "bin dabei!";
+  joinButton.setAttribute("aria-label", "Teilnahme angemeldet");
 });
 
 
