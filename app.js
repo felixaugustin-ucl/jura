@@ -512,11 +512,11 @@ function updateAmountPointer() {
   ).join(", ")})`;
   amountInput.style.setProperty("--thumb-color", thumbColor);
   amountPointer.hidden = false;
-  const reactionIndex = amount <= 11 ? 0
-    : amount <= 12 ? 1
-      : amount <= 14 ? 2
-        : amount <= 16 ? 3
-          : amount <= 18 ? 4
+  const reactionIndex = amount <= 13 ? 0
+    : amount <= 16 ? 1
+      : amount <= 20 ? 2
+        : amount <= 23 ? 3
+          : amount <= 26 ? 4
             : 5;
   amountReaction.textContent = paymentReactions[reactionIndex];
   const sliderWidth = amountInput.getBoundingClientRect().width;
