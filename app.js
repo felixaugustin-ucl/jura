@@ -310,6 +310,20 @@ const updateScrollState = () => {
       ? 1
       : THREE.MathUtils.smoothstep(faqProgress, 0.82, 1);
     if (faqTitle) faqTitle.style.opacity = String(titleReveal * (1 - endingProgress));
+    const lastFaq = faqItems[faqItems.length - 1];
+    let lastFaqOpacity = 0;
+    if (lastFaq) {
+      const lastStart = (faqItems.length - 1) / faqItems.length;
+      const lastEnd = 1;
+      const lastProgress = Math.max(0, Math.min(1, (faqProgress - lastStart) / (lastEnd - lastStart)));
+      const lastFadeIn = THREE.MathUtils.smoothstep(lastProgress, 0.04, 0.16);
+      const lastFadeOut = THREE.MathUtils.smoothstep(lastProgress, 0.84, 0.96);
+      lastFaqOpacity = lastFadeIn * (1 - lastFadeOut);
+    }
+    const ctaReveal = lastFaqOpacity <= 0.001
+      ? THREE.MathUtils.smootherstep(faqProgress, 0.96, 1)
+      : 0;
+    document.body.classList.toggle("is-cta-revealed", ctaReveal >= 0.999);
     faqItems.forEach((item, index) => {
       const start = index / faqItems.length;
       const end = (index + 1) / faqItems.length;
@@ -323,11 +337,10 @@ const updateScrollState = () => {
     });
     const joinButton = document.querySelector("#join-button");
     if (joinButton) {
-      joinButton.style.opacity = endingProgress > 0
-        ? String(endingProgress)
-        : document.body.classList.contains("is-cta-revealed") ? "1" : "0";
-      joinButton.style.pointerEvents = "auto";
-      if (endingProgress < 0.001) {
+      const buttonOpacity = ctaReveal;
+      joinButton.style.opacity = String(buttonOpacity);
+      joinButton.style.pointerEvents = buttonOpacity >= 0.999 ? "auto" : "none";
+      if (ctaReveal < 0.999) {
         joinButton.style.top = "auto";
         joinButton.style.bottom = "32px";
         joinButton.style.left = "auto";
@@ -338,7 +351,7 @@ const updateScrollState = () => {
         joinButton.style.removeProperty("font-size");
       } else {
         joinButton.style.bottom = "auto";
-        const centerOffset = endingProgress * 50;
+        const centerOffset = ctaReveal * 50;
         joinButton.style.top = `${100 - centerOffset}%`;
         joinButton.style.left = "50%";
         joinButton.style.right = "auto";
@@ -373,13 +386,6 @@ function scheduleHeroGlitch() {
 
 scheduleHeroGlitch();
 
-const revealJoinButton = () => {
-  document.body.classList.add("is-cta-revealed");
-  const joinButton = document.querySelector("#join-button");
-  if (joinButton) joinButton.style.opacity = "1";
-};
-
-window.addEventListener("pointermove", revealJoinButton, { passive: true });
 window.addEventListener("touchstart", revealJoinButton, { passive: true });
 
 joinButton.addEventListener("click", () => {
