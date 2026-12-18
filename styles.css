@@ -428,7 +428,7 @@ body.is-faq-active .year-header {
 .liquid-mask-2027 {
   opacity: 0;
   clip-path: none;
-  transition: opacity 650ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition: opacity 1100ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .year-header {
@@ -446,10 +446,10 @@ body.is-faq-active .year-header {
   pointer-events: none;
   transform: translate(-50%, calc(-50% * (1 - var(--header-progress, 0))));
   transition:
-    top 700ms cubic-bezier(0.22, 1, 0.36, 1),
-    width 700ms cubic-bezier(0.22, 1, 0.36, 1),
-    transform 700ms cubic-bezier(0.22, 1, 0.36, 1),
-    opacity 420ms ease;
+    top 1400ms cubic-bezier(0.22, 1, 0.36, 1),
+    width 1400ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 1400ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 700ms ease;
 }
 
 body.is-year-header-preview .year-header,

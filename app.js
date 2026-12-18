@@ -129,8 +129,8 @@ if (rifleCanvas && rifleSection) {
       rifleBore.style.width = `${diameter}px`;
       rifleBore.style.height = `${diameter}px`;
       rifleBore.style.opacity = String(boreProgress > 0 ? Math.min(1, boreProgress * 2.5) : 0);
-      const liquidReveal = THREE.MathUtils.smootherstep(zoomProgress, 0.54, 0.66);
-      const meltProgress = Math.max(0, Math.min(1, (zoomProgress - 0.64) / 0.26));
+      const liquidReveal = THREE.MathUtils.smootherstep(zoomProgress, 0.58, 0.72);
+      const meltProgress = Math.max(0, Math.min(1, (zoomProgress - 0.68) / 0.24));
       const eraseYearProgress = THREE.MathUtils.smootherstep(meltProgress, 0.08, 0.92);
       const revealYearProgress = eraseYearProgress;
       const mask2026 = document.querySelector("#liquid-2026");
@@ -154,8 +154,8 @@ if (rifleCanvas && rifleSection) {
           mount.setSpeed(0);
           const flowProgress = THREE.MathUtils.smootherstep(
             zoomProgress,
-            0.54,
-            0.92
+            0.58,
+            0.98
           );
           const startFrame = mount.parentElement.id === "liquid-2027" ? 3800 : 3500;
           mount.setFrame(startFrame + flowProgress * 7200);
@@ -163,7 +163,9 @@ if (rifleCanvas && rifleSection) {
       }
       const mounted2027 = document.querySelector("#liquid-2027")?.paperShaderMount;
       if (yearHeader && mounted2027) {
-        const headerProgress = zoomProgress >= 0.995 ? 1 : 0;
+        const headerProgress = zoomProgress >= 0.992
+          ? THREE.MathUtils.smootherstep(zoomProgress, 0.992, 0.999)
+          : 0;
         const shouldStick = zoomProgress >= 0.999;
         const shouldPreviewHeader = headerProgress > 0;
         yearHeader.style.setProperty("--header-progress", String(headerProgress));
@@ -186,7 +188,7 @@ if (rifleCanvas && rifleSection) {
         if (shouldStick) {
           liquidTransitionComplete = true;
           document.body.classList.add("is-year-header");
-          mounted2027.setSpeed(0.28);
+          mounted2027.setSpeed(0.16);
         } else if (liquidTransitionComplete) {
           liquidTransitionComplete = false;
           document.body.classList.remove("is-year-header");
