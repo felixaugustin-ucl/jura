@@ -129,9 +129,9 @@ if (rifleCanvas && rifleSection) {
       rifleBore.style.width = `${diameter}px`;
       rifleBore.style.height = `${diameter}px`;
       rifleBore.style.opacity = String(boreProgress > 0 ? Math.min(1, boreProgress * 2.5) : 0);
-      const liquidReveal = THREE.MathUtils.smoothstep(zoomProgress, 0.54, 0.6);
-      const meltProgress = Math.max(0, Math.min(1, (zoomProgress - 0.7) / 0.18));
-      const eraseYearProgress = THREE.MathUtils.smoothstep(meltProgress, 0.08, 1);
+      const liquidReveal = THREE.MathUtils.smootherstep(zoomProgress, 0.54, 0.66);
+      const meltProgress = Math.max(0, Math.min(1, (zoomProgress - 0.64) / 0.26));
+      const eraseYearProgress = THREE.MathUtils.smootherstep(meltProgress, 0.08, 0.92);
       const revealYearProgress = eraseYearProgress;
       const mask2026 = document.querySelector("#liquid-2026");
       const mask2027 = document.querySelector("#liquid-2027");
@@ -152,14 +152,18 @@ if (rifleCanvas && rifleSection) {
       if (!liquidTransitionComplete) {
         liquidMounts.forEach((mount) => {
           mount.setSpeed(0);
-          const flowProgress = Math.max(0, Math.min(1, (zoomProgress - 0.54) / 0.459));
+          const flowProgress = THREE.MathUtils.smootherstep(
+            zoomProgress,
+            0.54,
+            0.92
+          );
           const startFrame = mount.parentElement.id === "liquid-2027" ? 3800 : 3500;
           mount.setFrame(startFrame + flowProgress * 7200);
         });
       }
       const mounted2027 = document.querySelector("#liquid-2027")?.paperShaderMount;
       if (yearHeader && mounted2027) {
-        const headerProgress = THREE.MathUtils.smootherstep(zoomProgress, 0.88, 0.999);
+        const headerProgress = THREE.MathUtils.smootherstep(zoomProgress, 0.91, 0.999);
         const shouldStick = zoomProgress >= 0.999;
         const shouldPreviewHeader = headerProgress > 0;
         yearHeader.style.setProperty("--header-progress", String(headerProgress));
@@ -182,7 +186,7 @@ if (rifleCanvas && rifleSection) {
         if (shouldStick) {
           liquidTransitionComplete = true;
           document.body.classList.add("is-year-header");
-          mounted2027.setSpeed(0.46);
+          mounted2027.setSpeed(0.28);
         } else if (liquidTransitionComplete) {
           liquidTransitionComplete = false;
           document.body.classList.remove("is-year-header");
