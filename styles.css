@@ -244,7 +244,7 @@ body.has-scrolled .logo-hero {
 }
 
 .faq-section {
-  height: 420vh;
+  height: 600vh;
   padding: 0;
   background: #000;
   color: #fff;
@@ -320,7 +320,7 @@ body.is-faq-active .year-header {
 
 @media (max-width: 680px) {
   .faq-section {
-    height: 520vh;
+    height: 700vh;
     padding-top: 180px;
   }
 

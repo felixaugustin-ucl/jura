@@ -163,7 +163,7 @@ if (rifleCanvas && rifleSection) {
       }
       const mounted2027 = document.querySelector("#liquid-2027")?.paperShaderMount;
       if (yearHeader && mounted2027) {
-        const headerProgress = THREE.MathUtils.smootherstep(zoomProgress, 0.91, 0.999);
+        const headerProgress = zoomProgress >= 0.995 ? 1 : 0;
         const shouldStick = zoomProgress >= 0.999;
         const shouldPreviewHeader = headerProgress > 0;
         yearHeader.style.setProperty("--header-progress", String(headerProgress));
