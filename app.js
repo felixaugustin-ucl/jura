@@ -321,13 +321,14 @@ const updateScrollState = () => {
       item.style.opacity = String(fadeIn * (1 - fadeOut));
       item.style.transform = `translate(-50%, -50%) translateY(${(1 - fadeIn) * 48 - fadeOut * 48}px)`;
     });
+    const ctaReveal = faqProgress >= 0.995
+      ? THREE.MathUtils.smoothstep(faqProgress, 0.995, 1)
+      : 0;
     const joinButton = document.querySelector("#join-button");
     if (joinButton) {
-      joinButton.style.opacity = endingProgress > 0
-        ? String(endingProgress)
-        : document.body.classList.contains("is-cta-revealed") ? "1" : "0";
-      joinButton.style.pointerEvents = "auto";
-      if (endingProgress < 0.001) {
+      joinButton.style.opacity = String(ctaReveal);
+      joinButton.style.pointerEvents = ctaReveal >= 0.999 ? "auto" : "none";
+      if (ctaReveal < 0.999) {
         joinButton.style.top = "auto";
         joinButton.style.bottom = "32px";
         joinButton.style.left = "auto";
@@ -338,7 +339,7 @@ const updateScrollState = () => {
         joinButton.style.removeProperty("font-size");
       } else {
         joinButton.style.bottom = "auto";
-        const centerOffset = endingProgress * 50;
+        const centerOffset = ctaReveal * 50;
         joinButton.style.top = `${100 - centerOffset}%`;
         joinButton.style.left = "50%";
         joinButton.style.right = "auto";
@@ -372,15 +373,6 @@ function scheduleHeroGlitch() {
 }
 
 scheduleHeroGlitch();
-
-const revealJoinButton = () => {
-  document.body.classList.add("is-cta-revealed");
-  const joinButton = document.querySelector("#join-button");
-  if (joinButton) joinButton.style.opacity = "1";
-};
-
-window.addEventListener("pointermove", revealJoinButton, { passive: true });
-window.addEventListener("touchstart", revealJoinButton, { passive: true });
 
 joinButton.addEventListener("click", () => {
   joinDialog.showModal();
