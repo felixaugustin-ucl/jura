@@ -73,7 +73,6 @@ body.has-scrolled .header-logo {
   overflow: hidden;
   background: #000;
   position: relative;
-  transition: opacity 220ms ease, transform 220ms ease;
 }
 
 .logo-hero::after {
@@ -112,7 +111,6 @@ body.has-scrolled .header-logo {
   isolation: isolate;
   transform-origin: left top;
   will-change: transform, width, height;
-  transition: filter 650ms ease;
 }
 
 .scroll-nudge {
@@ -244,7 +242,7 @@ body.has-scrolled .logo-hero {
 }
 
 .faq-section {
-  height: 600vh;
+  height: var(--faq-height, 600vh);
   padding: 0;
   background: #000;
   color: #fff;
@@ -295,9 +293,6 @@ body.is-faq-active .year-header {
   text-align: center;
   opacity: 0;
   transform: translate(-50%, -50%) translateY(48px);
-  transition:
-    opacity 180ms linear,
-    transform 650ms cubic-bezier(0.22, 1, 0.36, 1);
   will-change: opacity, transform;
 }
 
@@ -318,15 +313,166 @@ body.is-faq-active .year-header {
   line-height: 1.5;
 }
 
+.media-section {
+  position: relative;
+  height: 300vh;
+  margin-top: -75vh;
+  padding: 0 6vw;
+  background: #000;
+  color: #fff;
+}
+
+.media-sticky {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  width: 100%;
+}
+
+.media-stage {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  align-content: center;
+  opacity: 0;
+  transform: translateY(48px);
+  will-change: opacity, transform;
+}
+
+.media-section-heading {
+  width: min(1120px, 100%);
+  margin: 0 auto 6vh;
+  text-align: center;
+}
+
+.media-eyebrow {
+  margin: 0 0 10px;
+  color: rgb(255 255 255 / 58%);
+  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.media-title {
+  margin: 0;
+  font-family: "UnifrakturCook", "Breitkopf Fraktur", "Old English Text MT", serif;
+  font-size: clamp(54px, 8vw, 108px);
+  line-height: 0.95;
+}
+
+.playlist-carousel {
+  position: relative;
+  width: min(820px, 100%);
+  margin: 0 auto;
+  padding: 0 0 52px;
+}
+
+.playlist-track {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 100%;
+  gap: 24px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-behavior: smooth;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+
+.playlist-track::-webkit-scrollbar {
+  display: none;
+}
+
+.playlist-slide {
+  scroll-snap-align: center;
+  scroll-snap-stop: always;
+}
+
+.spotify-embed {
+  display: block;
+  min-width: 0;
+  border: 0;
+  border-radius: 12px;
+  background: #121212;
+}
+
+.playlist-dots {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  display: flex;
+  gap: 9px;
+  transform: translateX(-50%);
+}
+
+.playlist-dot {
+  width: 8px;
+  height: 8px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 30%);
+  cursor: pointer;
+}
+
+.playlist-dot.active {
+  background: #fff;
+}
+
+.instagram-section {
+  width: min(320px, 100%);
+  margin: 0 auto;
+  padding: 16px;
+  border-radius: 16px;
+  background: #000;
+  align-content: center;
+  justify-items: center;
+  gap: 22px;
+  text-align: center;
+}
+
+.instagram-section h2 {
+  margin: 0;
+  font-family: "UnifrakturCook", "Breitkopf Fraktur", "Old English Text MT", serif;
+  font-size: clamp(34px, 5vw, 62px);
+}
+
+.instagram-embed {
+  display: block;
+  border: 1px solid #000;
+  border-radius: 12px;
+  background: #000;
+  color-scheme: dark;
+}
+
+.instagram-link {
+  color: #fff;
+  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  text-underline-offset: 5px;
+}
+
 @media (max-width: 680px) {
   .faq-section {
-    height: 700vh;
+    height: var(--faq-height, 700vh);
     padding-top: 180px;
   }
 
   .faq-item {
     grid-template-columns: 1fr;
     gap: 14px;
+  }
+
+  .media-section {
+    height: 300vh;
+    margin-top: -75vh;
+    padding: 0 18px;
+  }
+
+  .instagram-embed {
+    height: 380px;
   }
 }
 
@@ -448,8 +594,7 @@ body.is-faq-active .year-header {
   transition:
     top 1400ms cubic-bezier(0.22, 1, 0.36, 1),
     width 1400ms cubic-bezier(0.22, 1, 0.36, 1),
-    transform 1400ms cubic-bezier(0.22, 1, 0.36, 1),
-    opacity 700ms ease;
+    transform 1400ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 body.is-year-header-preview .year-header,
@@ -591,10 +736,12 @@ body.is-hero-glitch-quiet .year-header::after {
 }
 
 .join-button {
+  --cta-edge: 32px;
   position: fixed;
   left: auto;
-  right: 32px;
-  bottom: 32px;
+  right: var(--cta-edge);
+  top: auto;
+  bottom: var(--cta-edge);
   z-index: 30;
   transform: none;
   min-width: 145px;
@@ -610,7 +757,8 @@ body.is-hero-glitch-quiet .year-header::after {
   font-weight: 700;
   opacity: 0;
   pointer-events: none;
-  transition: transform 180ms ease, background 180ms ease, color 180ms ease, opacity 220ms ease;
+  transition: background 180ms ease, color 180ms ease, opacity 220ms ease;
+  will-change: right, bottom;
 }
 
 body.has-scrolled .join-button {
@@ -624,7 +772,6 @@ body.is-cta-revealed .join-button {
 }
 
 .join-button:hover {
-  transform: translateY(-2px);
   background: #000;
   color: var(--button);
   box-shadow: inset 0 0 0 1px var(--button);
@@ -1155,7 +1302,10 @@ body.is-cta-revealed .join-button {
 
 
   .join-button {
-    bottom: 18px;
+    --cta-edge: 24px;
+    right: var(--cta-edge);
+    top: auto;
+    bottom: var(--cta-edge);
   }
 
   .join-dialog form {

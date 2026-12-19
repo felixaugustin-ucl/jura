@@ -5,6 +5,7 @@ import {
 } from "./vendor/paper-shaders/index.js";
 import * as THREE from "./vendor/three/three.module.js";
 import { GLTFLoader } from "./vendor/three/GLTFLoader.js";
+import { defaultFaqs } from "./content.js";
 
 const joinButton = document.querySelector("#join-button");
 const joinDialog = document.querySelector("#join-dialog");
@@ -19,6 +20,91 @@ const rifleSection = document.querySelector("#rifle-section");
 const rifleBore = document.querySelector("#rifle-bore");
 const yearHeader = document.querySelector("#year-header");
 let liquidTransitionComplete = false;
+
+const playlistTrack = document.querySelector("#playlist-track");
+const playlistSlides = [...document.querySelectorAll(".playlist-slide")];
+const playlistDots = [...document.querySelectorAll(".playlist-dot")];
+let activePlaylist = 0;
+
+function setActivePlaylist(index, behavior = "smooth") {
+  if (!playlistTrack || !playlistSlides.length) return;
+  activePlaylist = Math.max(0, Math.min(playlistSlides.length - 1, index));
+  playlistTrack.scrollTo({
+    left: playlistSlides[activePlaylist].offsetLeft,
+    behavior
+  });
+  playlistDots.forEach((dot, dotIndex) => {
+    const active = dotIndex === activePlaylist;
+    dot.classList.toggle("active", active);
+    dot.setAttribute("aria-current", active ? "true" : "false");
+  });
+}
+
+playlistDots.forEach((dot, index) => {
+  dot.addEventListener("click", () => setActivePlaylist(index));
+});
+playlistTrack?.addEventListener("keydown", (event) => {
+  if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+  event.preventDefault();
+  setActivePlaylist(activePlaylist + (event.key === "ArrowRight" ? 1 : -1));
+});
+playlistTrack?.addEventListener("scroll", () => {
+  const index = playlistSlides.reduce((closest, slide, slideIndex) => {
+    const distance = Math.abs(slide.offsetLeft - playlistTrack.scrollLeft);
+    const closestDistance = Math.abs(
+      playlistSlides[closest].offsetLeft - playlistTrack.scrollLeft
+    );
+    return distance < closestDistance ? slideIndex : closest;
+  }, 0);
+  activePlaylist = index;
+  playlistDots.forEach((dot, dotIndex) => {
+    const active = dotIndex === activePlaylist;
+    dot.classList.toggle("active", active);
+    dot.setAttribute("aria-current", active ? "true" : "false");
+  });
+}, { passive: true });
+window.addEventListener("resize", () => setActivePlaylist(activePlaylist, "auto"), {
+  passive: true
+});
+setActivePlaylist(0, "auto");
+
+function renderFaqs(faqs) {
+  const faqList = document.querySelector("#faq-list");
+  const faqSection = document.querySelector(".faq-section");
+  if (!faqList || !faqSection) return;
+
+  const signature = JSON.stringify(faqs);
+  if (faqList.dataset.signature === signature) return;
+
+  faqList.dataset.signature = signature;
+  faqList.replaceChildren();
+  for (const faq of faqs) {
+    const item = document.createElement("article");
+    item.className = "faq-item";
+    const question = document.createElement("h2");
+    question.textContent = faq.question;
+    const answer = document.createElement("p");
+    answer.textContent = faq.answer;
+    item.append(question, answer);
+    faqList.append(item);
+  }
+  faqSection.style.setProperty("--faq-height", `${Math.max(2, faqs.length + 2) * 100}vh`);
+  updateScrollState();
+}
+
+async function loadFaqs() {
+  renderFaqs(defaultFaqs);
+  try {
+    const response = await fetch("/api/faqs", { cache: "no-store" });
+    const payload = await response.json();
+    if (!response.ok || !Array.isArray(payload.faqs)) {
+      throw new Error(payload.error || "FAQs konnten nicht geladen werden.");
+    }
+    renderFaqs(payload.faqs);
+  } catch (error) {
+    console.error(error);
+  }
+}
 
 if (rifleCanvas && rifleSection) {
   const renderer = new THREE.WebGLRenderer({
@@ -238,70 +324,48 @@ const updateScrollState = () => {
     : 0;
   if (hero && glitchShell) {
     const eased = heroProgress * heroProgress * (3 - 2 * heroProgress);
-    if (window.scrollY <= 1) {
-      glitchShell.style.position = "";
-      glitchShell.style.left = "";
-      glitchShell.style.top = "";
-      glitchShell.style.width = "";
-      glitchShell.style.height = "";
-      glitchShell.style.transform = "";
-      glitchShell.style.opacity = "1";
-      glitchShell.style.filter = "";
-      if (crtCanvas) {
-        crtCanvas.style.position = "";
-        crtCanvas.style.left = "";
-        crtCanvas.style.top = "";
-        crtCanvas.style.width = "min(72vw, 760px)";
-        crtCanvas.style.height = "auto";
-        crtCanvas.style.aspectRatio = "3 / 2";
-        crtCanvas.style.transform = "";
-      }
-      if (crtSnow) {
-        crtSnow.style.inset = "0";
-        crtSnow.style.width = "100vw";
-        crtSnow.style.height = "100vh";
-        crtSnow.style.transform = "none";
-      }
-    } else {
-      glitchShell.style.position = "fixed";
-      glitchShell.style.left = "0";
-      glitchShell.style.top = "0";
-      glitchShell.style.width = "100vw";
-      glitchShell.style.height = "100vh";
-      glitchShell.style.zIndex = "20";
-      glitchShell.style.pointerEvents = "none";
-      glitchShell.style.transformOrigin = "left top";
-      glitchShell.style.transform = "none";
-      glitchShell.style.opacity = String(1 - eased);
-      glitchShell.style.filter = `saturate(${1 - eased * 0.25}) brightness(${1 - eased * 0.08})`;
-      if (crtCanvas) {
-        const initialWidth = Math.min(window.innerWidth * 0.72, 760);
-        const logoScale = 1 - eased * 0.08;
-        const canvasWidth = initialWidth * logoScale;
-        const canvasHeight = canvasWidth * (2 / 3);
-        const canvasCenterX = window.innerWidth / 2;
-        const canvasCenterY = window.innerHeight / 2;
-        crtCanvas.style.position = "absolute";
-        crtCanvas.style.left = `${canvasCenterX}px`;
-        crtCanvas.style.top = `${canvasCenterY}px`;
-        crtCanvas.style.width = `${canvasWidth}px`;
-        crtCanvas.style.height = `${canvasHeight}px`;
-        crtCanvas.style.transform = "translate(-50%, -50%)";
-      }
-      if (crtSnow) {
-        crtSnow.style.position = "absolute";
-        crtSnow.style.inset = "0";
-        crtSnow.style.width = "100vw";
-        crtSnow.style.height = "100vh";
-        crtSnow.style.transform = "none";
-      }
+    glitchShell.style.position = "fixed";
+    glitchShell.style.left = "0";
+    glitchShell.style.top = "0";
+    glitchShell.style.width = "100vw";
+    glitchShell.style.height = "100vh";
+    glitchShell.style.zIndex = "20";
+    glitchShell.style.pointerEvents = "none";
+    glitchShell.style.transformOrigin = "left top";
+    glitchShell.style.transform = "none";
+    glitchShell.style.opacity = String(1 - eased);
+    glitchShell.style.filter = `saturate(${1 - eased * 0.25}) brightness(${1 - eased * 0.08})`;
+    if (crtCanvas) {
+      const initialWidth = Math.min(window.innerWidth * 0.72, 760);
+      const logoScale = 1 - eased * 0.08;
+      const canvasWidth = initialWidth * logoScale;
+      const canvasHeight = canvasWidth * (2 / 3);
+      crtCanvas.style.position = "absolute";
+      crtCanvas.style.left = "50%";
+      crtCanvas.style.top = "50%";
+      crtCanvas.style.width = `${canvasWidth}px`;
+      crtCanvas.style.height = `${canvasHeight}px`;
+      crtCanvas.style.aspectRatio = "3 / 2";
+      crtCanvas.style.transform = "translate(-50%, -50%)";
+    }
+    if (crtSnow) {
+      crtSnow.style.position = "absolute";
+      crtSnow.style.inset = "0";
+      crtSnow.style.width = "100vw";
+      crtSnow.style.height = "100vh";
+      crtSnow.style.transform = "none";
     }
   }
   updateRifleScene();
+  const scrollCtaReveal = THREE.MathUtils.smoothstep(
+    window.scrollY,
+    1,
+    Math.max(2, window.innerHeight * 0.08)
+  );
   const faqSection = document.querySelector(".faq-section");
   const faqItems = [...document.querySelectorAll(".faq-item")];
   const faqTitle = document.querySelector(".faq-title");
-  if (faqSection && faqItems.length) {
+  if (faqSection) {
     const rect = faqSection.getBoundingClientRect();
     const distance = Math.max(1, faqSection.offsetHeight - window.innerHeight);
     const faqProgress = Math.max(0, Math.min(1, -rect.top / distance));
@@ -316,46 +380,56 @@ const updateScrollState = () => {
       const start = index / faqItems.length;
       const end = (index + 1) / faqItems.length;
       const itemProgress = Math.max(0, Math.min(1, (faqProgress - start) / (end - start)));
-      const fadeIn = index === 0 && faqProgress === 0
+      const fadeIn = index === 0
         ? 1
         : THREE.MathUtils.smoothstep(itemProgress, 0.04, 0.16);
       const fadeOut = THREE.MathUtils.smoothstep(itemProgress, 0.84, 0.96);
       item.style.opacity = String(fadeIn * (1 - fadeOut));
+      item.style.visibility = itemProgress >= 1 || fadeIn * (1 - fadeOut) > 0.001
+        ? "visible"
+        : "hidden";
       item.style.transform = `translate(-50%, -50%) translateY(${(1 - fadeIn) * 48 - fadeOut * 48}px)`;
     });
-    const ctaReveal = faqProgress >= 0.995
-      ? THREE.MathUtils.smoothstep(faqProgress, 0.995, 1)
-      : 0;
     const joinButton = document.querySelector("#join-button");
     if (joinButton) {
-      joinButton.style.opacity = String(ctaReveal);
-      joinButton.style.pointerEvents = ctaReveal >= 0.999 ? "auto" : "none";
-      if (ctaReveal < 0.999) {
-        joinButton.style.top = "auto";
-        joinButton.style.bottom = "32px";
-        joinButton.style.left = "auto";
-        joinButton.style.right = "32px";
-        joinButton.style.transform = "none";
-        joinButton.style.removeProperty("width");
-        joinButton.style.removeProperty("height");
-        joinButton.style.removeProperty("font-size");
-      } else {
-        joinButton.style.bottom = "auto";
-        const centerOffset = ctaReveal * 50;
-        joinButton.style.top = `${100 - centerOffset}%`;
-        joinButton.style.left = "50%";
-        joinButton.style.right = "auto";
-        joinButton.style.transform = "translate(-50%, -50%)";
-        joinButton.style.removeProperty("width");
-        joinButton.style.removeProperty("height");
-        joinButton.style.removeProperty("font-size");
-      }
+      joinButton.style.opacity = String(scrollCtaReveal);
+      joinButton.style.pointerEvents = scrollCtaReveal > 0 ? "auto" : "none";
     }
+  }
+  const mediaSection = document.querySelector(".media-section");
+  const playlistStage = document.querySelector(".playlist-stage");
+  const instagramStage = document.querySelector(".instagram-section");
+  if (mediaSection && playlistStage && instagramStage) {
+    const mediaRect = mediaSection.getBoundingClientRect();
+    const mediaDistance = Math.max(1, mediaSection.offsetHeight - window.innerHeight);
+    const mediaProgress = Math.max(0, Math.min(1, -mediaRect.top / mediaDistance));
+
+    [playlistStage, instagramStage].forEach((stage, index) => {
+      const start = index / 2;
+      const end = (index + 1) / 2;
+      const stageProgress = Math.max(
+        0,
+        Math.min(1, (mediaProgress - start) / (end - start))
+      );
+      const fadeIn = THREE.MathUtils.smoothstep(stageProgress, 0.04, 0.16);
+      const fadeOut = THREE.MathUtils.smoothstep(stageProgress, 0.84, 0.96);
+      stage.style.opacity = String(fadeIn * (1 - fadeOut));
+      stage.style.visibility = stageProgress >= 1 || fadeIn * (1 - fadeOut) > 0.001
+        ? "visible"
+        : "hidden";
+      stage.style.transform = `translateY(${(1 - fadeIn) * 48 - fadeOut * 48}px)`;
+      stage.style.pointerEvents = fadeIn > 0 && fadeOut < 0.99 ? "auto" : "none";
+    });
+    const ctaCenterProgress = THREE.MathUtils.smoothstep(mediaProgress, 0.82, 1);
+    const ctaEdge = Number.parseFloat(getComputedStyle(joinButton).getPropertyValue("--cta-edge")) || 32;
+    joinButton.style.right = `${ctaEdge + (window.innerWidth / 2 - ctaEdge - joinButton.offsetWidth / 2) * ctaCenterProgress}px`;
+    joinButton.style.bottom = `${ctaEdge + (window.innerHeight * 0.5 - ctaEdge - joinButton.offsetHeight / 2) * ctaCenterProgress}px`;
   }
 };
 
 window.addEventListener("scroll", updateScrollState, { passive: true });
 updateScrollState();
+loadFaqs();
 
 function scheduleHeroGlitch() {
   const burst = () => {

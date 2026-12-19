@@ -15,8 +15,8 @@
     <meta property="og:video" content="https://wild.felix-augustin-25.workers.dev/wild.mp4">
     <meta property="og:video:secure_url" content="https://wild.felix-augustin-25.workers.dev/wild.mp4">
     <meta property="og:video:type" content="video/mp4">
-    <link rel="stylesheet" href="styles.css?v=116">
-    <script type="module" src="app.js?v=174"></script>
+    <link rel="stylesheet" href="styles.css?v=132">
+    <script type="module" src="app.js?v=192"></script>
   </head>
   <body>
     <main class="start-page">
@@ -45,29 +45,48 @@
 
       <section class="faq-section" aria-labelledby="faq-title">
         <h1 class="faq-title" id="faq-title">FAQ</h1>
-        <div class="faq-list">
-          <article class="faq-item">
-            <h2>Wo muss ich hin?</h2>
-            <p>Der genaue Ort wird am 28. Dezember bekannt gegeben. Rechne damit, dass du Haselünne noch ein paar Kilometer Richtung Osten verlässt. Es sind ungefähr 6 km. Wir schicken dir eine Nachricht, gib daher deine Telefonnummer an, wenn du dabei bist.</p>
-          </article>
-          <article class="faq-item">
-            <h2>Wann geht’s los?</h2>
-            <p>Du hast die Wahl: ab 19:30 Uhr gibt’s Essen, Drinks und die ganze Feier. Ab 21:30 Uhr kommst du direkt zu den Drinks dazu. Bring einfach deine eigenen Getränke mit.</p>
-          </article>
-          <article class="faq-item">
-            <h2>Wer kommt sonst noch?</h2>
-            <p>Die Gästeliste wird am 21. Dezember veröffentlicht. Bis dahin genießen wir noch die Überraschung. Wir schicken dir eine Nachricht, gib daher deine Telefonnummer an, wenn du dabei bist.</p>
-          </article>
-          <article class="faq-item">
-            <h2>Was, wenn sich etwas ändert?</h2>
-            <p>Falls du absagen musst, sag einfach Bescheid. Du bekommst deinen Beitrag zurück, falls du etwas dazuzahlst.</p>
-          </article>
+        <div class="faq-list" id="faq-list"></div>
+      </section>
+
+      <section class="media-section" aria-labelledby="media-title">
+        <div class="media-sticky">
+          <div class="media-stage playlist-stage">
+            <div class="media-section-heading">
+              <h1 class="media-title" id="media-title">Playlists</h1>
+            </div>
+            <div class="playlist-carousel">
+              <div class="playlist-track" id="playlist-track" tabindex="0" aria-label="Wild Playlists">
+                <div class="playlist-slide">
+                  <iframe class="spotify-embed" data-testid="embed-iframe" title="Wild Playlist 1 auf Spotify" src="https://open.spotify.com/embed/playlist/72yMtK5zbh7B0H987BpAYv?utm_source=generator&amp;si=e29acf1ad6634a14" width="100%" height="352" frameborder="0" allowfullscreen allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>
+                </div>
+                <div class="playlist-slide">
+                  <iframe class="spotify-embed" data-testid="embed-iframe" title="Wild Playlist 2 auf Spotify" src="https://open.spotify.com/embed/playlist/2RHWbfWcQ6LWFOrT0lNdeA?utm_source=generator&amp;si=864f5cacb76746ad" width="100%" height="352" frameborder="0" allowfullscreen allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>
+                </div>
+                <div class="playlist-slide">
+                  <iframe class="spotify-embed" data-testid="embed-iframe" title="Wild Playlist 3 auf Spotify" src="https://open.spotify.com/embed/playlist/1IQMbGMURS7Vm0UWHTwZzR?utm_source=generator&amp;si=25891083a92e4c5e" width="100%" height="352" frameborder="0" allowfullscreen allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>
+                </div>
+              </div>
+              <div class="playlist-dots" aria-label="Playlist auswählen">
+                <button class="playlist-dot active" type="button" aria-label="Playlist 1 anzeigen" aria-current="true"></button>
+                <button class="playlist-dot" type="button" aria-label="Playlist 2 anzeigen"></button>
+                <button class="playlist-dot" type="button" aria-label="Playlist 3 anzeigen"></button>
+              </div>
+            </div>
+          </div>
+
+          <div class="media-stage instagram-section">
+            <div>
+              <h2>@wild_2027</h2>
+            </div>
+            <iframe class="instagram-embed" title="Instagram-Profil @wild_2027" src="https://www.instagram.com/wild_2027/embed/" width="100%" height="400" frameborder="0" scrolling="no" allowtransparency="true" loading="lazy"></iframe>
+            <a class="instagram-link" href="https://www.instagram.com/wild_2027/" target="_blank" rel="noreferrer">Auf Instagram ansehen</a>
+          </div>
         </div>
-        <button class="join-button" id="join-button" type="button">bin dabei!</button>
       </section>
 
     </main>
 
+    <button class="join-button" id="join-button" type="button">bin dabei!</button>
     <div class="year-header" id="year-header" aria-hidden="true"></div>
 
     <dialog class="join-dialog" id="join-dialog">
