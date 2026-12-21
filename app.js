@@ -537,7 +537,7 @@ function updateSlot() {
   const selectedSlot = document.querySelector('input[name="slot"]:checked')?.value;
   const isPaidSlot = selectedSlot === "19:30";
   if (slotDescription) slotDescription.textContent = slotDescriptions[selectedSlot] || "";
-  subtotal.textContent = isPaidSlot ? "20,00 €" : "0,00 €";
+  subtotal.textContent = isPaidSlot ? "20,00 €" : "Vor Ort bezahlen";
   paymentAmount.hidden = !isPaidSlot;
   if (amountInput) amountInput.disabled = !isPaidSlot;
   if (isPaidSlot && amountInput) {

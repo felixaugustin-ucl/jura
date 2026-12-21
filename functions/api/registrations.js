@@ -45,8 +45,8 @@ export async function onRequestPost(context) {
   if (!firstName || !lastName || !phone || !["19:30", "21:30"].includes(slot)) {
     return json({ ok: false, error: "Invalid registration" }, 422);
   }
-  if (slot === "19:30" && (!Number.isInteger(amount) || amount < 10 || amount > 30)) {
-    return json({ ok: false, error: "Amount must be between 10 and 30" }, 422);
+  if (slot === "19:30" && (!Number.isInteger(amount) || amount < 10 || amount > 40)) {
+    return json({ ok: false, error: "Amount must be between 10 and 40" }, 422);
   }
 
   const id = crypto.randomUUID();
