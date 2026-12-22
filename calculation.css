@@ -62,23 +62,27 @@ button {
 .brand {
   display: flex;
   align-items: center;
-  gap: 11px;
-  color: #b8b8b2;
-  font-size: 13px;
-  letter-spacing: .08em;
+  gap: 20px;
+  min-width: 0;
 }
 
 .header-crt-logo {
   display: block;
-  width: 88px;
-  height: 44px;
+  flex: 0 0 auto;
+  width: 116px;
+  height: 58px;
   object-fit: contain;
 }
 
-.page-title {
-  display: flex;
-  align-items: center;
-  gap: 22px;
+.brand h1 {
+  min-width: 0;
+  margin: 0;
+  color: #fff;
+  font-size: clamp(40px, 8vw, 72px);
+  line-height: 1;
+  font-weight: 750;
+  letter-spacing: -.04em;
+  white-space: nowrap;
 }
 
 .login-copy h1,
@@ -182,10 +186,11 @@ button {
 }
 
 .header {
-  min-height: 92px;
+  min-height: 102px;
   display: flex;
-  align-items: flex-end;
+  align-items: center;
   justify-content: space-between;
+  gap: 20px;
   padding-bottom: 28px;
   border-bottom: 1px solid var(--line);
 }
@@ -867,6 +872,15 @@ details[open] summary::after {
     padding: 72px 0 54px;
   }
 
+  .header {
+    align-items: flex-start;
+    flex-wrap: wrap;
+  }
+
+  .header .text-button {
+    margin-left: auto;
+  }
+
   .hero-grid {
     grid-template-columns: 1fr;
   }
@@ -902,6 +916,24 @@ details[open] summary::after {
 }
 
 @media (max-width: 520px) {
+  .header {
+    min-height: 0;
+  }
+
+  .brand {
+    width: 100%;
+    gap: 14px;
+  }
+
+  .brand h1 {
+    font-size: clamp(26px, 8.2vw, 34px);
+  }
+
+  .header-crt-logo {
+    width: 68px;
+    height: 34px;
+  }
+
   .login {
     margin-top: 12vh;
     padding: 28px 0;
