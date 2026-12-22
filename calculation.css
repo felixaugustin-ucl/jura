@@ -589,6 +589,54 @@ input[type="range"]::-moz-range-thumb {
   font-weight: 500;
 }
 
+.expense-name-input,
+.expense-note-input,
+.expense-amount-input input {
+  min-width: 0;
+  border: 0;
+  border-bottom: 1px solid transparent;
+  border-radius: 0;
+  outline: 0;
+  color: inherit;
+  background: transparent;
+  font: inherit;
+}
+
+.expense-name-input {
+  width: 100%;
+  font-weight: 500;
+}
+
+.expense-note-input {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.expense-amount-input {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+}
+
+.expense-amount-input input {
+  width: 74px;
+  text-align: right;
+  appearance: textfield;
+}
+
+.expense-amount-input input::-webkit-inner-spin-button,
+.expense-amount-input input::-webkit-outer-spin-button {
+  margin: 0;
+  appearance: none;
+}
+
+.expense-name-input:focus,
+.expense-note-input:focus,
+.expense-amount-input input:focus {
+  border-color: #777;
+}
+
 .custom-expense-row {
   grid-template-columns: minmax(180px, 1fr) auto auto 28px;
 }
@@ -991,13 +1039,18 @@ details[open] summary::after {
     padding: 16px 0;
   }
 
-  .fixed-expense-row small {
+  .fixed-expense-row .expense-note-input {
     grid-row: 2;
+    width: 100%;
   }
 
-  .fixed-expense-row strong {
+  .fixed-expense-row .expense-amount-input {
     grid-row: 1 / 3;
     grid-column: 2;
+  }
+
+  .toggle-item .expense-name-input {
+    max-width: 180px;
   }
 
   .fixed-expense-form {

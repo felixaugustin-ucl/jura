@@ -172,41 +172,45 @@
               <strong id="fixed-expense-total">92,00 €</strong>
             </div>
             <div class="fixed-expense-list">
-              <div class="fixed-expense-row">
-                <span>Fackeln</span><small>Bereits ausgegeben</small><strong>22 €</strong>
+              <div class="fixed-expense-row" data-expense-id="torches">
+                <input class="expense-name-input" type="text" value="Fackeln" aria-label="Fixkostenname für Fackeln">
+                <input class="expense-note-input" type="text" value="Bereits ausgegeben" aria-label="Hinweis für Fackeln">
+                <label class="expense-amount-input"><input type="number" min="0" max="10000" step="0.01" value="22" aria-label="Betrag Fackeln"><span>€</span></label>
               </div>
-              <div class="fixed-expense-row">
-                <span>Grey Goose + Kahlúa</span><small>Bereits gekauft</small><strong>70 €</strong>
+              <div class="fixed-expense-row" data-expense-id="spirits">
+                <input class="expense-name-input" type="text" value="Grey Goose + Kahlúa" aria-label="Fixkostenname für Grey Goose + Kahlúa">
+                <input class="expense-note-input" type="text" value="Bereits gekauft" aria-label="Hinweis für Grey Goose + Kahlúa">
+                <label class="expense-amount-input"><input type="number" min="0" max="10000" step="0.01" value="70" aria-label="Betrag Grey Goose + Kahlúa"><span>€</span></label>
               </div>
             </div>
             <div class="toggle-list fixed-cost-toggles">
-              <label class="toggle-item">
-                <span><strong>Grillkohle</strong><small>Noch zu kaufen</small></span>
-                <span class="toggle-price">15 €</span>
+              <label class="toggle-item" data-expense-id="charcoal">
+                <span><input class="expense-name-input" type="text" value="Grillkohle" aria-label="Fixkostenname für Grillkohle"><small>Noch zu kaufen</small></span>
+                <span class="toggle-price expense-amount-input"><input type="number" min="0" max="10000" step="0.01" value="15" aria-label="Betrag Grillkohle"><span>€</span></span>
                 <input type="checkbox" data-cost="15">
                 <span class="toggle" aria-hidden="true"></span>
               </label>
-              <label class="toggle-item">
-                <span><strong>Musikanlage</strong><small>1 Nacht</small></span>
-                <span class="toggle-price">70 €</span>
+              <label class="toggle-item" data-expense-id="sound">
+                <span><input class="expense-name-input" type="text" value="Musikanlage" aria-label="Fixkostenname für Musikanlage"><small>1 Nacht</small></span>
+                <span class="toggle-price expense-amount-input"><input type="number" min="0" max="10000" step="0.01" value="70" aria-label="Betrag Musikanlage"><span>€</span></span>
                 <input type="checkbox" data-cost="70">
                 <span class="toggle" aria-hidden="true"></span>
               </label>
-              <label class="toggle-item">
-                <span><strong>Champagner</strong><small>Optional</small></span>
-                <span class="toggle-price">80 €</span>
+              <label class="toggle-item" data-expense-id="champagne">
+                <span><input class="expense-name-input" type="text" value="Champagner" aria-label="Fixkostenname für Champagner"><small>Optional</small></span>
+                <span class="toggle-price expense-amount-input"><input type="number" min="0" max="10000" step="0.01" value="80" aria-label="Betrag Champagner"><span>€</span></span>
                 <input type="checkbox" data-cost="80">
                 <span class="toggle" aria-hidden="true"></span>
               </label>
-              <label class="toggle-item">
-                <span><strong>Zwei Gin-Flaschen</strong><small>Optional</small></span>
-                <span class="toggle-price">35 €</span>
+              <label class="toggle-item" data-expense-id="gin">
+                <span><input class="expense-name-input" type="text" value="Zwei Gin-Flaschen" aria-label="Fixkostenname für Zwei Gin-Flaschen"><small>Optional</small></span>
+                <span class="toggle-price expense-amount-input"><input type="number" min="0" max="10000" step="0.01" value="35" aria-label="Betrag Gin-Flaschen"><span>€</span></span>
                 <input type="checkbox" data-cost="35">
                 <span class="toggle" aria-hidden="true"></span>
               </label>
-              <label class="toggle-item">
-                <span><strong>Osborne zusätzlich</strong><small>Optional</small></span>
-                <span class="toggle-price">18 €</span>
+              <label class="toggle-item" data-expense-id="osborne">
+                <span><input class="expense-name-input" type="text" value="Osborne zusätzlich" aria-label="Fixkostenname für Osborne zusätzlich"><small>Optional</small></span>
+                <span class="toggle-price expense-amount-input"><input type="number" min="0" max="10000" step="0.01" value="18" aria-label="Betrag Osborne zusätzlich"><span>€</span></span>
                 <input type="checkbox" data-cost="18">
                 <span class="toggle" aria-hidden="true"></span>
               </label>
