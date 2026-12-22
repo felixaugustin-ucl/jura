@@ -338,10 +338,10 @@ function renderShoppingList(guests) {
     { name: "Rotkohl-Slaw", need: guests * .08, pack: 1, suffix: "Portionen", unit: "Portionen", oneSuffix: "Portion" },
     { name: "Bier", need: guests * .7 * 1.5, pack: 5, suffix: "Fässer", unit: "l", oneSuffix: "Fass", packLabel: "5-l-Fass" },
     { name: "Wein", need: guests * .55 * .6, pack: .75, suffix: "Flaschen", unit: "l", oneSuffix: "Flasche", packLabel: "0,75-l-Flasche" },
-    { name: "Cola", need: guests * .7 * .5 / 4, pack: 1, suffix: "Flaschen", unit: "l", oneSuffix: "Flasche", packLabel: "1-l-Flasche" },
-    { name: "Soda", need: guests * .7 * .5 / 4, pack: 1, suffix: "Flaschen", unit: "l", oneSuffix: "Flasche", packLabel: "1-l-Flasche" },
+    { name: "Cola", need: guests * .7 * .5 / 4, pack: 1.5, suffix: "Flaschen", unit: "l", oneSuffix: "Flasche", packLabel: "1,5-l-Flasche" },
+    { name: "Soda", need: guests * .7 * .5 / 4, pack: 1.5, suffix: "Flaschen", unit: "l", oneSuffix: "Flasche", packLabel: "1,5-l-Flasche" },
     { name: "Tonic Water", need: guests * .7 * .5 / 4, pack: 1, suffix: "Flaschen", unit: "l", oneSuffix: "Flasche", packLabel: "1-l-Flasche" },
-    { name: "Sprite", need: guests * .7 * .5 / 4, pack: 1, suffix: "Flaschen", unit: "l", oneSuffix: "Flasche", packLabel: "1-l-Flasche" }
+    { name: "Sprite", need: guests * .7 * .5 / 4, pack: 1.5, suffix: "Flaschen", unit: "l", oneSuffix: "Flasche", packLabel: "1,5-l-Flasche" }
   ];
 
   const list = document.querySelector("#shopping-list");
