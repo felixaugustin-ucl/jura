@@ -57,10 +57,10 @@ h1 {
   letter-spacing: -0.04em;
 }
 
-.official-logo {
+.header-crt-logo {
   display: block;
-  width: 72px;
-  height: 46px;
+  width: 116px;
+  height: 58px;
   object-fit: contain;
 }
 

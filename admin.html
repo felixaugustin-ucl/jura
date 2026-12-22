@@ -10,8 +10,7 @@
   <body>
     <main class="admin-shell">
       <section class="login-panel" id="login-panel">
-        <div class="page-title">
-          <img class="official-logo" src="/wild-logo.png" alt="Wild">
+        <div>
           <h1>Anmeldungen</h1>
         </div>
         <form id="login-form" class="login-form">
@@ -25,7 +24,7 @@
       <section class="dashboard" id="dashboard" hidden>
         <header class="dashboard-header">
           <div class="page-title">
-            <img class="official-logo" src="/wild-logo.png" alt="Wild">
+            <canvas class="header-crt-logo" width="288" height="144" aria-label="Wild CRT Logo"></canvas>
             <h1>Anmeldungen</h1>
           </div>
           <button class="logout-button" id="logout-button" type="button">Log Out</button>
@@ -68,5 +67,6 @@
       </section>
     </main>
     <script type="module" src="/admin.js?v=3"></script>
+    <script type="module" src="/header-logo.js?v=1"></script>
   </body>
 </html>

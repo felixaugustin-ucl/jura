@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#171717">
+    <title>Wild · Majd</title>
+    <link rel="stylesheet" href="/admin.css?v=3">
+  </head>
+  <body>
+    <main class="admin-shell">
+      <section class="login-panel" id="login-panel">
+        <h1>Anmeldungen prüfen</h1>
+        <form id="login-form" class="login-form">
+          <label for="password">Passwort</label>
+          <input id="password" type="password" autocomplete="current-password" required>
+          <p class="status" id="login-status" aria-live="polite"></p>
+          <button type="submit">Öffnen</button>
+        </form>
+      </section>
+
+      <section class="dashboard" id="dashboard" hidden>
+        <header class="dashboard-header">
+          <div class="page-title">
+            <canvas class="header-crt-logo" width="288" height="144" aria-label="Wild CRT Logo"></canvas>
+            <h1>Anmeldungen prüfen</h1>
+          </div>
+          <button class="logout-button" id="logout-button" type="button">Log Out</button>
+        </header>
+        <p class="status moderator-notice">
+          Hinweis: Nachrichten mit Bestätigungen oder Ablehnungen werden erst versendet, sobald die WhatsApp-Nachrichtenvorlagen freigeschaltet sind.
+          Deine Vorschläge werden zuerst von Felix geprüft.
+        </p>
+        <p class="status" id="dashboard-status" aria-live="polite"></p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Telefon</th>
+                <th>Slot</th>
+                <th>Beitrag</th>
+                <th>Status</th>
+                <th>Vorschlag</th>
+              </tr>
+            </thead>
+            <tbody id="registrations-body"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+    <script type="module" src="/moderator.js?v=1"></script>
+    <script type="module" src="/header-logo.js?v=1"></script>
+  </body>
+</html>

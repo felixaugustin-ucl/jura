@@ -11,10 +11,7 @@
     <main class="shell">
       <section class="login" id="login-panel">
         <div class="login-copy">
-          <div class="page-title">
-            <img class="official-logo" src="/wild-logo.png" alt="Wild">
-            <h1>Analytics</h1>
-          </div>
+          <h1>Analytics</h1>
         </div>
         <form id="login-form">
           <label for="password">Passwort</label>
@@ -29,7 +26,7 @@
       <section class="calculator" id="calculator" hidden>
         <header class="header">
           <div class="brand">
-            <img class="official-logo" src="/wild-logo.png" alt="Wild">
+            <canvas class="header-crt-logo" width="288" height="144" aria-label="Wild CRT Logo"></canvas>
             <span>Analytics</span>
           </div>
           <button class="text-button" id="logout-button" type="button">Log Out</button>
@@ -267,5 +264,6 @@
       </section>
     </main>
     <script src="/calculation.js?v=4"></script>
+    <script type="module" src="/header-logo.js?v=1"></script>
   </body>
 </html>
