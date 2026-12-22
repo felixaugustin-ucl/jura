@@ -149,7 +149,10 @@ h1 {
 }
 
 .logout-button {
-  padding: 0 18px;
+  min-width: 96px;
+  min-height: 36px;
+  padding: 0 14px;
+  font-size: 11px;
 }
 
 .summary {
@@ -462,8 +465,9 @@ tbody tr:last-child td {
   }
 
   .dashboard-header .logout-button {
-    min-height: 36px;
-    padding: 0 12px;
-    font-size: 11px;
+    min-width: 84px;
+    min-height: 32px;
+    padding: 0 10px;
+    font-size: 10px;
   }
 }
