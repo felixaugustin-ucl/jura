@@ -188,8 +188,8 @@ server.mount_proc "/api/registrations" do |request, response|
 
     if slot == "21:30"
       amount = 0
-    elsif amount < 10 || amount > 40
-      json_response(response, 422, { ok: false, error: "Amount must be between 10 and 40" })
+    elsif amount < 15 || amount > 40
+      json_response(response, 422, { ok: false, error: "Amount must be between 15 and 40" })
       next
     end
 
