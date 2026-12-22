@@ -205,7 +205,7 @@ function variableCostForGuests(guests) {
   const mixerAmountPerType = guests * .75 / 4;
   const mixerCost =
     (guests ? Math.max(6, Math.ceil(mixerAmountPerType / 1.5)) : 0) * 1.5 * 1.5 +
-    (guests ? Math.ceil(mixerAmountPerType / 1.5) : 0) * 1.5 * 1 +
+    (guests ? Math.max(6, Math.ceil(mixerAmountPerType / 1.5)) : 0) * 1.5 * 1 +
     (guests ? Math.ceil(mixerAmountPerType / 1) : 0) * 1 * 2 +
     (guests ? Math.ceil(mixerAmountPerType / 1.5) : 0) * 1.5 * 1.5;
   return { total: foodCost + beerCost + wineCost + mixerCost, foodCost, beerCost, wineCost, mixerCost };
@@ -341,22 +341,23 @@ function breakEvenGuests() {
 
 function renderShoppingList(guests) {
   const items = [
-    { name: "Hähnchen", need: guests * .3, pack: 1, suffix: "Stück", unit: "Stück" },
-    { name: "Kartoffeln", need: guests * .25, pack: 2.5, suffix: "Säcke", unit: "kg", oneSuffix: "Sack", packLabel: "2,5-kg-Sack" },
-    { name: "Schnittlauch", need: guests * .08, pack: 1, suffix: "Bündel", unit: "Bund" },
-    { name: "Sour Cream", need: guests * .15, pack: 1, suffix: "Becher", unit: "Becher" },
-    { name: "Bacon", need: guests * .04, pack: .5, suffix: "Packs", unit: "kg", oneSuffix: "Pack", packLabel: "500-g-Pack" },
-    { name: "Butter", need: guests * .015, pack: .25, suffix: "Packs", unit: "kg", oneSuffix: "Pack", packLabel: "250-g-Pack" },
-    { name: "Tacos", need: guests * 1.5, pack: 12, suffix: "Packs", unit: "Stück", oneSuffix: "Pack", packLabel: "12er-Pack" },
-    { name: "Salsa", need: guests * .08, pack: 1, suffix: "Portionen", unit: "Portionen", oneSuffix: "Portion" },
-    { name: "Rotkohl-Slaw", need: guests * .08, pack: 1, suffix: "Portionen", unit: "Portionen", oneSuffix: "Portion" },
-    { name: "Bier", need: guests * .7 * 1.5, pack: 5, suffix: "Fässer", unit: "l", oneSuffix: "Fass", packLabel: "5-l-Fass" },
-    { name: "Wein", need: guests * .55 * .6, pack: .75, suffix: "Flaschen", unit: "l", oneSuffix: "Flasche", packLabel: "0,75-l-Flasche" },
+    { name: "Hähnchen", need: guests * .3, pack: 1, suffix: "Stück", unit: "Stück", packPrice: 7.5 },
+    { name: "Kartoffeln", need: guests * .25, pack: 2.5, suffix: "Säcke", unit: "kg", oneSuffix: "Sack", packLabel: "2,5-kg-Sack", packPrice: 3 },
+    { name: "Schnittlauch", need: guests * .08, pack: 1, suffix: "Bündel", unit: "Bund", packPrice: 1.2 },
+    { name: "Sour Cream", need: guests * .15, pack: 1, suffix: "Becher", unit: "Becher", packPrice: 1.5 },
+    { name: "Bacon", need: guests * .04, pack: .5, suffix: "Packs", unit: "kg", oneSuffix: "Pack", packLabel: "500-g-Pack", packPrice: 5 },
+    { name: "Butter", need: guests * .015, pack: .25, suffix: "Packs", unit: "kg", oneSuffix: "Pack", packLabel: "250-g-Pack", packPrice: 2 },
+    { name: "Tacos", need: guests * 1.5, pack: 12, suffix: "Packs", unit: "Stück", oneSuffix: "Pack", packLabel: "12er-Pack", packPrice: 2.4 },
+    { name: "Salsa", need: guests * .08, pack: 1, suffix: "Portionen", unit: "Portionen", oneSuffix: "Portion", packPrice: 2.5 },
+    { name: "Rotkohl-Slaw", need: guests * .08, pack: 1, suffix: "Portionen", unit: "Portionen", oneSuffix: "Portion", packPrice: 1.5 },
+    { name: "Bier", need: guests * .7 * 1.5, pack: 5, suffix: "Fässer", unit: "l", oneSuffix: "Fass", packLabel: "5-l-Fass", packPrice: 15 },
+    { name: "Wein", need: guests * .55 * .6, pack: .75, suffix: "Flaschen", unit: "l", oneSuffix: "Flasche", packLabel: "0,75-l-Flasche", packPrice: 6 },
     { name: "Cola", need: guests * .75 / 4, pack: 1.5, minimumPacks: 6, suffix: "Flaschen", unit: "l", oneSuffix: "Flasche", packLabel: "1,5-l-Flasche · mindestens 6er-Pack" },
-    { name: "Soda", need: guests * .75 / 4, pack: 1.5, suffix: "Flaschen", unit: "l", oneSuffix: "Flasche", packLabel: "1,5-l-Flasche" },
-    { name: "Tonic Water", need: guests * .75 / 4, pack: 1, suffix: "Flaschen", unit: "l", oneSuffix: "Flasche", packLabel: "1-l-Flasche" },
-    { name: "Sprite", need: guests * .75 / 4, pack: 1.5, suffix: "Flaschen", unit: "l", oneSuffix: "Flasche", packLabel: "1,5-l-Flasche" }
+    { name: "Soda", need: guests * .75 / 4, pack: 1.5, minimumPacks: 6, suffix: "Flaschen", unit: "l", oneSuffix: "Flasche", packLabel: "1,5-l-Flasche · mindestens 6er-Pack", packPrice: 1.5 },
+    { name: "Tonic Water", need: guests * .75 / 4, pack: 1, suffix: "Flaschen", unit: "l", oneSuffix: "Flasche", packLabel: "1-l-Flasche", packPrice: 2 },
+    { name: "Sprite", need: guests * .75 / 4, pack: 1.5, suffix: "Flaschen", unit: "l", oneSuffix: "Flasche", packLabel: "1,5-l-Flasche", packPrice: 2.25 }
   ];
+  items[11].packPrice = 2.25;
 
   const list = document.querySelector("#shopping-list");
   list.replaceChildren();
@@ -372,7 +373,8 @@ function renderShoppingList(guests) {
     need.textContent = `Bedarf: ${decimal.format(item.need)} ${item.unit} · ${item.packLabel || `${item.pack} ${item.unit} je Packung`}`;
     label.append(need);
     const quantity = document.createElement("strong");
-    quantity.textContent = `${packs} ${packs === 1 && item.oneSuffix ? item.oneSuffix : item.suffix}`;
+    const cost = packs * (item.packPrice || 0);
+    quantity.innerHTML = `${packs} ${packs === 1 && item.oneSuffix ? item.oneSuffix : item.suffix}<small>${euro.format(cost)}</small>`;
     row.append(label, quantity);
     list.append(row);
   });

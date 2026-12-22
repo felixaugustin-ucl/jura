@@ -967,7 +967,16 @@ details[open] summary::after {
 .shopping-item strong {
   font-size: 14px;
   font-weight: 700;
+  text-align: right;
   white-space: nowrap;
+}
+
+.shopping-item strong small {
+  display: block;
+  margin-top: 5px;
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 400;
 }
 
 .details-content .details-note {
