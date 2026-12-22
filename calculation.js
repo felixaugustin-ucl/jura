@@ -26,7 +26,7 @@ const constants = {
     { name: "Fackeln", amount: 22 },
     { name: "Grey Goose + Kahlúa", amount: 70 }
   ],
-  variableCostPerGuest: 7.161,
+  variableCostPerGuest: 6.711,
   bidWeights: []
 };
 let customFixedExpenses = loadCustomFixedExpenses();
