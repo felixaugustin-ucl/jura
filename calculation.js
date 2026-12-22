@@ -325,6 +325,45 @@ function breakEvenGuests() {
   return null;
 }
 
+function renderShoppingList(guests) {
+  const items = [
+    { name: "Hähnchen", need: guests * .3, pack: 1, suffix: "Stück", unit: "Stück" },
+    { name: "Kartoffeln", need: guests * .25, pack: 2.5, suffix: "Säcke", unit: "kg", oneSuffix: "Sack", packLabel: "2,5-kg-Sack" },
+    { name: "Schnittlauch", need: guests * .08, pack: 1, suffix: "Bündel", unit: "Bund" },
+    { name: "Sour Cream", need: guests * .15, pack: 1, suffix: "Becher", unit: "Becher" },
+    { name: "Bacon", need: guests * .04, pack: .5, suffix: "Packs", unit: "kg", oneSuffix: "Pack", packLabel: "500-g-Pack" },
+    { name: "Butter", need: guests * .015, pack: .25, suffix: "Packs", unit: "kg", oneSuffix: "Pack", packLabel: "250-g-Pack" },
+    { name: "Tacos", need: guests * 1.5, pack: 12, suffix: "Packs", unit: "Stück", oneSuffix: "Pack", packLabel: "12er-Pack" },
+    { name: "Salsa", need: guests * .08, pack: 1, suffix: "Portionen", unit: "Portionen", oneSuffix: "Portion" },
+    { name: "Rotkohl-Slaw", need: guests * .08, pack: 1, suffix: "Portionen", unit: "Portionen", oneSuffix: "Portion" },
+    { name: "Bier", need: guests * .7 * 1.5, pack: 5, suffix: "Fässer", unit: "l", oneSuffix: "Fass", packLabel: "5-l-Fass" },
+    { name: "Wein", need: guests * .55 * .6, pack: .75, suffix: "Flaschen", unit: "l", oneSuffix: "Flasche", packLabel: "0,75-l-Flasche" },
+    { name: "Cola", need: guests * .7 * .5 / 4, pack: 1, suffix: "Flaschen", unit: "l", oneSuffix: "Flasche", packLabel: "1-l-Flasche" },
+    { name: "Soda", need: guests * .7 * .5 / 4, pack: 1, suffix: "Flaschen", unit: "l", oneSuffix: "Flasche", packLabel: "1-l-Flasche" },
+    { name: "Tonic Water", need: guests * .7 * .5 / 4, pack: 1, suffix: "Flaschen", unit: "l", oneSuffix: "Flasche", packLabel: "1-l-Flasche" },
+    { name: "Sprite", need: guests * .7 * .5 / 4, pack: 1, suffix: "Flaschen", unit: "l", oneSuffix: "Flasche", packLabel: "1-l-Flasche" }
+  ];
+
+  const list = document.querySelector("#shopping-list");
+  list.replaceChildren();
+  document.querySelector("#shopping-list-guests").textContent = `Für ${guests} Gäste aufrunden`;
+
+  items.forEach((item) => {
+    const packs = Math.ceil(item.need / item.pack);
+    const row = document.createElement("div");
+    row.className = "shopping-item";
+    const label = document.createElement("span");
+    label.textContent = item.name;
+    const need = document.createElement("small");
+    need.textContent = `Bedarf: ${decimal.format(item.need)} ${item.unit} · ${item.packLabel || `${item.pack} ${item.unit} je Packung`}`;
+    label.append(need);
+    const quantity = document.createElement("strong");
+    quantity.textContent = `${packs} ${packs === 1 && item.oneSuffix ? item.oneSuffix : item.suffix}`;
+    row.append(label, quantity);
+    list.append(row);
+  });
+}
+
 function update() {
   const additionalGuests = Number(participantSlider.value);
   const includedPendingGuests = pendingToggle.checked ? constants.pendingGuests : 0;
@@ -349,6 +388,7 @@ function update() {
   const fixedCosts = selectedFixedCosts();
   document.querySelector("#fixed-expense-total").textContent = euro.format(fixedCosts);
   document.querySelector("#details-fixed-costs").textContent = euro.format(fixedCosts);
+  renderShoppingList(calculation.guests);
   document.querySelector("#expected-result").textContent = formatSignedEuro(calculation.result);
   document.querySelector("#loss-probability").textContent = percent.format(probabilities.loss);
   document.querySelector("#break-even-probability").textContent = percent.format(probabilities.breakEven);
