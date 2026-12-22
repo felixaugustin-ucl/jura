@@ -138,6 +138,8 @@ function mountHeaderLogo(canvas, image) {
   };
   resize();
   window.addEventListener("resize", resize, { passive: true });
+  const observer = new ResizeObserver(resize);
+  observer.observe(canvas);
 
   const render = (now) => {
     gl.uniform1f(time, now * 0.001);
