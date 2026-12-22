@@ -832,7 +832,7 @@ input[type="range"]::-moz-range-thumb {
   border-top: 0;
 }
 
-.toggle-item input {
+.toggle-item input[type="checkbox"] {
   position: absolute;
   opacity: 0;
   pointer-events: none;
@@ -859,17 +859,17 @@ input[type="range"]::-moz-range-thumb {
   transition: .2s ease;
 }
 
-.toggle-item input:checked + .toggle {
+.toggle-item input[type="checkbox"]:checked + .toggle {
   border-color: #70706b;
   background: #eaeae4;
 }
 
-.toggle-item input:checked + .toggle::after {
+.toggle-item input[type="checkbox"]:checked + .toggle::after {
   left: 19px;
   background: #111;
 }
 
-.toggle-item input:focus-visible + .toggle {
+.toggle-item input[type="checkbox"]:focus-visible + .toggle {
   outline: 2px solid #fff;
   outline-offset: 4px;
 }

@@ -166,7 +166,7 @@ function initializeEditableExpenses() {
 
     if (nameInput && override.name) nameInput.value = override.name;
     if (noteInput && override.note) noteInput.value = override.note;
-    if (amountInput && Number.isFinite(Number(override.amount))) {
+    if (amountInput && Object.hasOwn(override, "amount") && Number.isFinite(Number(override.amount))) {
       amountInput.value = String(override.amount);
       if (toggle) toggle.dataset.cost = String(override.amount);
     }
