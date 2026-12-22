@@ -130,6 +130,8 @@ h1 {
 }
 
 .dashboard-header {
+  height: 92px;
+  min-height: 92px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -137,6 +139,10 @@ h1 {
   margin-bottom: 28px;
   border-bottom: 1px solid var(--line);
   padding-bottom: 28px;
+}
+
+.dashboard-header h1 {
+  font-size: 32px;
 }
 
 .logout-button {
@@ -405,12 +411,12 @@ tbody tr:last-child td {
   }
 
   .dashboard-header {
-    align-items: flex-start;
-    flex-wrap: wrap;
+    align-items: center;
+    flex-wrap: nowrap;
   }
 
   .dashboard-header .logout-button {
-    margin-left: auto;
+    margin-left: 8px;
   }
 
   .summary {
@@ -429,17 +435,32 @@ tbody tr:last-child td {
 }
 
 @media (max-width: 520px) {
+  .dashboard-header {
+    height: 72px;
+    min-height: 72px;
+    margin-bottom: 20px;
+    padding-bottom: 18px;
+  }
+
   .page-title {
-    width: 100%;
-    gap: 14px;
+    flex: 1 1 auto;
+    gap: 8px;
   }
 
   .page-title h1 {
-    font-size: clamp(26px, 8.2vw, 34px);
+    overflow: hidden;
+    font-size: 22px;
+    text-overflow: ellipsis;
   }
 
   .header-crt-logo {
-    width: 68px;
-    height: 34px;
+    width: 48px;
+    height: 24px;
+  }
+
+  .dashboard-header .logout-button {
+    min-height: 36px;
+    padding: 0 12px;
+    font-size: 11px;
   }
 }
