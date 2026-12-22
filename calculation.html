@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#050505">
+    <title>Wild · Kalkulation</title>
+    <link rel="stylesheet" href="/calculation.css?v=2">
+  </head>
+  <body>
+    <main class="shell">
+      <section class="login" id="login-panel">
+        <div class="login-copy">
+          <h1>Analytics</h1>
+        </div>
+        <form id="login-form">
+          <label for="password">Passwort</label>
+          <div class="password-row">
+            <input id="password" type="password" autocomplete="current-password" required>
+            <button type="submit" aria-label="Kalkulation öffnen">Öffnen</button>
+          </div>
+          <p class="form-status" id="login-status" aria-live="polite"></p>
+        </form>
+      </section>
+
+      <section class="calculator" id="calculator" hidden>
+        <header class="header">
+          <div class="brand">
+            <span class="brand-mark">W</span>
+            <span>Analytics</span>
+          </div>
+          <button class="text-button" id="logout-button" type="button">Log Out</button>
+        </header>
+
+        <div class="intro">
+          <h1>Break-even Übersicht</h1>
+          <p>
+            Die Kurve zeigt, wie sich das Ergebnis bei der gewählten Teilnehmerzahl verteilen kann.
+            Dafür werden die tatsächlich beobachteten 19:30-Gebote wiederholt gezogen und mit den
+            aktuellen Fixkosten und variablen Kosten verrechnet. Bewege den Slider für zusätzliche
+            Teilnehmer, um zu sehen, ab welcher Gesamtzahl die Veranstaltung voraussichtlich
+            Break-even erreicht.
+          </p>
+        </div>
+
+        <section class="hero-grid">
+          <div class="forecast">
+            <div class="forecast-heading">
+              <div>
+                <span class="label">Voraussichtliches Ergebnis</span>
+                <strong id="expected-result">—</strong>
+              </div>
+              <span class="verdict" id="verdict">—</span>
+            </div>
+
+            <div class="chart-wrap">
+              <svg id="result-chart" viewBox="0 0 720 280" role="img" aria-labelledby="chart-title chart-description">
+                <title id="chart-title">Verteilung des erwarteten Ergebnisses</title>
+                <desc id="chart-description">Die Kurve zeigt die Wahrscheinlichkeitsverteilung von Verlust, Kostendeckung und Gewinn auf Basis der beobachteten Beiträge.</desc>
+                <defs>
+                  <linearGradient id="loss-fade" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#ff4d55" stop-opacity=".62"></stop>
+                    <stop offset="100%" stop-color="#ff4d55" stop-opacity="0"></stop>
+                  </linearGradient>
+                  <linearGradient id="profit-fade" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#56dc91" stop-opacity=".65"></stop>
+                    <stop offset="100%" stop-color="#56dc91" stop-opacity="0"></stop>
+                  </linearGradient>
+                  <linearGradient id="line-color" x1="0" y1="0" x2="1" y2="0">
+                    <stop offset="0%" stop-color="#ff4d55"></stop>
+                    <stop offset="50%" stop-color="#d9d9d3"></stop>
+                    <stop offset="100%" stop-color="#56dc91"></stop>
+                  </linearGradient>
+                  <clipPath id="chart-clip">
+                    <rect x="18" y="16" width="684" height="214" rx="4"></rect>
+                  </clipPath>
+                </defs>
+                <g id="chart-grid"></g>
+                <g clip-path="url(#chart-clip)">
+                  <path id="loss-area" class="chart-area" fill="url(#loss-fade)"></path>
+                  <path id="profit-area" class="chart-area" fill="url(#profit-fade)"></path>
+                  <path id="chart-line" class="chart-line"></path>
+                  <line id="break-even-line" class="break-even-line"></line>
+                </g>
+                <g id="chart-labels"></g>
+              </svg>
+            </div>
+
+            <div class="probabilities">
+              <div>
+                <span class="dot dot-loss"></span>
+                <span>Verlust</span>
+                <strong id="loss-probability">—</strong>
+              </div>
+              <div>
+                <span class="dot dot-even"></span>
+                <span>Kostendeckung</span>
+                <strong id="break-even-probability">—</strong>
+              </div>
+              <div>
+                <span class="dot dot-profit"></span>
+                <span>Gewinn</span>
+                <strong id="profit-probability">—</strong>
+              </div>
+            </div>
+          </div>
+
+          <aside class="slider-card">
+            <div class="break-even-kpi">
+              <span>Break-even ab</span>
+              <div><strong id="break-even-guests">—</strong><span>Gästen</span></div>
+            </div>
+            <span class="label">Zusätzliche Teilnehmer</span>
+            <div class="participant-value">
+              <strong id="participant-count">0</strong>
+              <span>Personen</span>
+            </div>
+            <input id="participant-slider" type="range" min="0" max="30" step="1" value="0" aria-label="Zusätzliche Teilnehmer">
+            <div class="range-labels">
+              <span>0</span>
+              <span>30</span>
+            </div>
+            <p class="participant-breakdown" id="participant-breakdown">Live-Daten werden geladen …</p>
+            <div class="slider-summary">
+              <p><span>Gesamt erwartet</span><strong id="total-guests">—</strong></p>
+              <p><span>Einnahmen</span><strong id="expected-income">—</strong></p>
+              <p><span>Kosten</span><strong id="expected-costs">—</strong></p>
+            </div>
+          </aside>
+        </section>
+
+        <section class="assumptions">
+          <div class="section-heading">
+            <div>
+              <h2>Fixkosten</h2>
+              <p class="fixed-cost-explanation">
+                Fixkosten fallen unabhängig von der Teilnehmerzahl an und müssen zuerst gedeckt werden.
+                Pro zusätzlichem Gast entstehen außerdem 7,161 € variable Kosten. Vom aktuellen erwarteten Beitrag
+                bleiben daher im Mittel <span id="expected-contribution">—</span> Deckungsbeitrag für die Fixkosten; der Break-even ist erreicht,
+                wenn diese Deckungsbeiträge die ausgewählten Fixkosten tragen.
+              </p>
+            </div>
+          </div>
+
+          <details class="variable-cost-details">
+            <summary>Variable Kosten ansehen · 7,161 € pro Gast</summary>
+            <div class="details-content variable-cost-list">
+              <p><span>Hähnchen</span><strong>2,250 €</strong></p>
+              <p><span>Kartoffeln</span><strong>0,300 €</strong></p>
+              <p><span>Schnittlauch</span><strong>0,096 €</strong></p>
+              <p><span>Sour Cream</span><strong>0,225 €</strong></p>
+              <p><span>Bacon</span><strong>0,400 €</strong></p>
+              <p><span>Butter</span><strong>0,120 €</strong></p>
+              <p><span>Tacos</span><strong>0,300 €</strong></p>
+              <p><span>Ananas-Mango-Salsa</span><strong>0,200 €</strong></p>
+              <p><span>Rotkohl-Slaw</span><strong>0,120 €</strong></p>
+              <p><span>Rothaus 5-l-Fass</span><strong>1,200 €</strong></p>
+              <p><span>Wein</span><strong>1,200 €</strong></p>
+              <p><span>Cola</span><strong>0,188 €</strong></p>
+              <p><span>Soda</span><strong>0,125 €</strong></p>
+              <p><span>Tonic Water</span><strong>0,250 €</strong></p>
+              <p><span>Sprite</span><strong>0,188 €</strong></p>
+            </div>
+          </details>
+
+          <section class="fixed-expenses" aria-labelledby="fixed-expenses-title">
+            <div class="subsection-heading">
+              <h3 id="fixed-expenses-title">Fixkosten gesamt</h3>
+              <strong id="fixed-expense-total">92,00 €</strong>
+            </div>
+            <div class="fixed-expense-list">
+              <div class="fixed-expense-row">
+                <span>Fackeln</span><small>Bereits ausgegeben</small><strong>22 €</strong>
+              </div>
+              <div class="fixed-expense-row">
+                <span>Grey Goose + Kahlúa</span><small>Bereits gekauft</small><strong>70 €</strong>
+              </div>
+            </div>
+            <div class="toggle-list fixed-cost-toggles">
+              <label class="toggle-item">
+                <span><strong>Grillkohle</strong><small>Noch zu kaufen</small></span>
+                <span class="toggle-price">15 €</span>
+                <input type="checkbox" data-cost="15">
+                <span class="toggle" aria-hidden="true"></span>
+              </label>
+              <label class="toggle-item">
+                <span><strong>Musikanlage</strong><small>1 Nacht</small></span>
+                <span class="toggle-price">70 €</span>
+                <input type="checkbox" data-cost="70">
+                <span class="toggle" aria-hidden="true"></span>
+              </label>
+              <label class="toggle-item">
+                <span><strong>Champagner</strong><small>Optional</small></span>
+                <span class="toggle-price">80 €</span>
+                <input type="checkbox" data-cost="80">
+                <span class="toggle" aria-hidden="true"></span>
+              </label>
+              <label class="toggle-item">
+                <span><strong>Zwei Gin-Flaschen</strong><small>Optional</small></span>
+                <span class="toggle-price">35 €</span>
+                <input type="checkbox" data-cost="35">
+                <span class="toggle" aria-hidden="true"></span>
+              </label>
+              <label class="toggle-item">
+                <span><strong>Osborne zusätzlich</strong><small>Optional</small></span>
+                <span class="toggle-price">18 €</span>
+                <input type="checkbox" data-cost="18">
+                <span class="toggle" aria-hidden="true"></span>
+              </label>
+            </div>
+            <div id="custom-expense-list" class="custom-expense-list" aria-live="polite"></div>
+            <form id="fixed-expense-form" class="fixed-expense-form">
+              <label>
+                <span>Bezeichnung</span>
+                <input id="fixed-expense-name" type="text" maxlength="60" placeholder="z. B. Eis" required>
+              </label>
+              <label>
+                <span>Betrag</span>
+                <div class="amount-input">
+                  <input id="fixed-expense-amount" type="number" min="0.01" max="10000" step="0.01" placeholder="0,00" required>
+                  <span>€</span>
+                </div>
+              </label>
+              <button type="submit">Fixkosten hinzufügen</button>
+            </form>
+          </section>
+
+          <div class="subsection-heading income-heading">
+            <h3>Live-Anmeldungen</h3>
+          </div>
+
+          <div class="registration-live">
+            <div>
+              <span>Bestätigte 19:30-Anmeldungen</span>
+              <strong id="confirmed-registration-count">—</strong>
+            </div>
+            <div>
+              <span>Bestätigte Beiträge</span>
+              <strong id="confirmed-registration-income">—</strong>
+            </div>
+            <div>
+              <span>Offene Anmeldungen</span>
+              <strong id="pending-registration-count">—</strong>
+            </div>
+            <p id="registration-sync-status">Wird mit den Anmeldungen synchronisiert.</p>
+          </div>
+          <label class="toggle-item pending-toggle">
+            <span><strong>Inkludiere Pending</strong><small id="pending-toggle-description">Offene 19:30-Anmeldungen einbeziehen</small></span>
+            <span class="toggle-price" id="pending-toggle-amount">0,00 €</span>
+            <input id="pending-toggle" type="checkbox">
+            <span class="toggle" aria-hidden="true"></span>
+          </label>
+
+          <details>
+            <summary>Bereits eingerechnet</summary>
+            <div class="details-content">
+              <p><span>Bestätigte 19:30-Beiträge</span><strong id="details-confirmed-income">—</strong></p>
+              <p><span>Gewählte Fixkosten</span><strong id="details-fixed-costs">92,00 €</strong></p>
+              <p class="details-note">Kostendeckung gilt bei einem Ergebnis zwischen −10 € und +10 €.</p>
+            </div>
+          </details>
+        </section>
+
+      </section>
+    </main>
+    <script src="/calculation.js?v=4"></script>
+  </body>
+</html>

@@ -4,6 +4,7 @@ import * as rejection from "../functions/api/admin/reject.js";
 import * as reset from "../functions/api/admin/reset.js";
 import * as phoneUpdate from "../functions/api/admin/update-phone.js";
 import * as proposals from "../functions/api/admin/proposals.js";
+import * as analyticsRegistrations from "../functions/api/analytics/registrations.js";
 
 export default {
   async fetch(request, env, ctx) {
@@ -79,9 +80,24 @@ export default {
       return proposals.onRequestDecide({ request, env, ctx, params: {} });
     }
 
+    if (url.pathname === "/api/analytics/registrations") {
+      if (request.method !== "GET") {
+        return new Response(JSON.stringify({ ok: false, error: "Method not allowed" }), {
+          status: 405,
+          headers: { "content-type": "application/json" }
+        });
+      }
+      return analyticsRegistrations.onRequestGet({ request, env, ctx, params: {} });
+    }
+
     if (url.pathname === "/admin" || url.pathname === "/admin/") {
       const adminUrl = new URL("/admin.html", request.url);
       return env.ASSETS.fetch(new Request(adminUrl.toString(), request));
+    }
+
+    if (url.pathname === "/calculation" || url.pathname === "/calculation/") {
+      const calculationUrl = new URL("/calculation.html", request.url);
+      return env.ASSETS.fetch(new Request(calculationUrl.toString(), request));
     }
 
     if (url.pathname === "/majid" || url.pathname === "/majid/") {

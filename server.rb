@@ -149,6 +149,28 @@ server.mount_proc "/api/admin/confirm" do |request, response|
   end
 end
 
+server.mount_proc "/api/analytics/registrations" do |request, response|
+  if request.request_method != "GET"
+    json_response(response, 405, { ok: false, error: "Method not allowed" })
+  elsif request["X-Analytics-Password"].to_s != ENV.fetch("ANALYTICS_PASSWORD", "celestial2027")
+    json_response(response, 401, { ok: false, error: "Unauthorized" })
+  else
+    registrations = read_registrations(registrations_path)
+    confirmed = registrations.select { |row| row["slot"] == "19:30" && row["status"] == "confirmed" }
+    pending = registrations.select { |row| row["slot"] == "19:30" && row["status"] == "pending" }
+    json_response(
+      response,
+      200,
+      {
+        ok: true,
+        dataSource: "local",
+        confirmedAmounts: confirmed.map { |row| row["amount"].to_f },
+        pendingAmounts: pending.map { |row| row["amount"].to_f }
+      }
+    )
+  end
+end
+
 server.mount_proc "/api/registrations" do |request, response|
   if request.request_method == "POST"
     body = JSON.parse(request.body.to_s) rescue {}

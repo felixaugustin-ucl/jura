@@ -1,0 +1,408 @@
+const loginPanel = document.querySelector("#login-panel");
+const calculator = document.querySelector("#calculator");
+const loginForm = document.querySelector("#login-form");
+const loginStatus = document.querySelector("#login-status");
+const passwordInput = document.querySelector("#password");
+const logoutButton = document.querySelector("#logout-button");
+const participantSlider = document.querySelector("#participant-slider");
+const participantCount = document.querySelector("#participant-count");
+const pendingToggle = document.querySelector("#pending-toggle");
+const costToggles = [...document.querySelectorAll("[data-cost]")];
+const fixedExpenseForm = document.querySelector("#fixed-expense-form");
+const fixedExpenseName = document.querySelector("#fixed-expense-name");
+const fixedExpenseAmount = document.querySelector("#fixed-expense-amount");
+const customExpenseList = document.querySelector("#custom-expense-list");
+const sessionKey = "wild-calculation-access";
+const passwordKey = "wild-calculation-password";
+const fixedExpensesKey = "wild-custom-fixed-expenses";
+const passwordHash = "bc105b6a1dfce9b5ad6a2e9b9f9dad98888a6f0e6bff7d64bee58eb3d59d1279";
+
+const constants = {
+  confirmedGuests: 0,
+  confirmedIncome: 0,
+  pendingGuests: 0,
+  pendingIncome: 0,
+  fixedExpenses: [
+    { name: "Fackeln", amount: 22 },
+    { name: "Grey Goose + Kahlúa", amount: 70 }
+  ],
+  variableCostPerGuest: 7.161,
+  bidWeights: []
+};
+let customFixedExpenses = loadCustomFixedExpenses();
+let registrationPassword = sessionStorage.getItem(passwordKey) || "";
+
+const euro = new Intl.NumberFormat("de-DE", {
+  style: "currency",
+  currency: "EUR",
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 2
+});
+const percent = new Intl.NumberFormat("de-DE", {
+  style: "percent",
+  maximumFractionDigits: 0
+});
+const decimal = new Intl.NumberFormat("de-DE", {
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 2
+});
+
+function formatSignedEuro(value) {
+  if (Math.abs(value) < .5) return "0 €";
+  return `${value > 0 ? "+" : "−"}${euro.format(Math.abs(value)).replace(" ", " ")}`;
+}
+
+async function hashPassword(value) {
+  const bytes = new TextEncoder().encode(value);
+  const digest = await crypto.subtle.digest("SHA-256", bytes);
+  return [...new Uint8Array(digest)].map((byte) => byte.toString(16).padStart(2, "0")).join("");
+}
+
+function selectedFixedCosts() {
+  const definedFixedCosts = constants.fixedExpenses.reduce((sum, expense) => sum + expense.amount, 0);
+  const customFixedCosts = customFixedExpenses.reduce((sum, expense) => sum + expense.amount, 0);
+  return definedFixedCosts + customFixedCosts + costToggles.reduce(
+    (sum, toggle) => sum + (toggle.checked ? Number(toggle.dataset.cost) : 0),
+    0
+  );
+}
+
+function loadCustomFixedExpenses() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(fixedExpensesKey) || "[]");
+    if (!Array.isArray(saved)) return [];
+    return saved.filter((expense) =>
+      typeof expense.name === "string" &&
+      expense.name.trim() &&
+      Number.isFinite(expense.amount) &&
+      expense.amount > 0
+    );
+  } catch {
+    return [];
+  }
+}
+
+function persistCustomFixedExpenses() {
+  localStorage.setItem(fixedExpensesKey, JSON.stringify(customFixedExpenses));
+}
+
+function renderCustomFixedExpenses() {
+  customExpenseList.replaceChildren();
+
+  customFixedExpenses.forEach((expense, index) => {
+    const row = document.createElement("div");
+    row.className = "custom-expense-row";
+
+    const name = document.createElement("span");
+    name.textContent = expense.name;
+    const label = document.createElement("small");
+    label.textContent = "Zusätzlich";
+    const amount = document.createElement("strong");
+    amount.textContent = euro.format(expense.amount);
+    const removeButton = document.createElement("button");
+    removeButton.type = "button";
+    removeButton.className = "remove-expense";
+    removeButton.setAttribute("aria-label", `${expense.name} entfernen`);
+    removeButton.textContent = "×";
+    removeButton.addEventListener("click", () => {
+      customFixedExpenses.splice(index, 1);
+      persistCustomFixedExpenses();
+      renderCustomFixedExpenses();
+      update();
+    });
+
+    row.append(name, label, amount, removeButton);
+    customExpenseList.append(row);
+  });
+}
+
+function expectedAdditionalIncome(additionalGuests) {
+  if (!constants.bidWeights.length) return 0;
+  const expectedBid = constants.bidWeights.reduce(
+    (sum, bid) => sum + bid.amount * bid.weight,
+    0
+  );
+  return additionalGuests * expectedBid;
+}
+
+function model(additionalGuests) {
+  const includedPendingGuests = pendingToggle.checked ? constants.pendingGuests : 0;
+  const baseIncome = constants.confirmedIncome + (pendingToggle.checked ? constants.pendingIncome : 0);
+  const guests = constants.confirmedGuests + includedPendingGuests + additionalGuests;
+  const costs = selectedFixedCosts() + guests * constants.variableCostPerGuest;
+  const expectedIncome = baseIncome + expectedAdditionalIncome(additionalGuests);
+  return { guests, costs, expectedIncome, result: expectedIncome - costs, baseIncome };
+}
+
+function outcomeDistribution(additionalGuests, calculation) {
+  if (!constants.bidWeights.length) {
+    return [{ result: calculation.baseIncome - calculation.costs, probability: 1 }];
+  }
+  let distribution = new Map([[0, 1]]);
+
+  for (let index = 0; index < additionalGuests; index += 1) {
+    const next = new Map();
+    for (const [total, probability] of distribution) {
+      for (const bid of constants.bidWeights) {
+        const nextTotal = total + bid.amount;
+        next.set(nextTotal, (next.get(nextTotal) || 0) + probability * bid.weight);
+      }
+    }
+    distribution = next;
+  }
+
+  return [...distribution]
+    .map(([income, probability]) => ({
+      result: calculation.baseIncome + income - calculation.costs,
+      probability
+    }))
+    .sort((a, b) => a.result - b.result);
+}
+
+function probabilitiesFor(points) {
+  return points.reduce((totals, point) => {
+    if (point.result < -10) totals.loss += point.probability;
+    else if (point.result <= 10) totals.breakEven += point.probability;
+    else totals.profit += point.probability;
+    return totals;
+  }, { loss: 0, breakEven: 0, profit: 0 });
+}
+
+function pathFor(points) {
+  if (!points.length) return "";
+  return points.map(([x, y], index) => `${index ? "L" : "M"} ${x.toFixed(2)} ${y.toFixed(2)}`).join(" ");
+}
+
+function renderChart(outcomes) {
+  const chartLeft = 18;
+  const chartRight = 702;
+  const chartTop = 16;
+  const chartBottom = 230;
+  const fullWidth = chartRight - chartLeft;
+  const fullHeight = chartBottom - chartTop;
+  const minResult = Math.min(-200, ...outcomes.map((point) => Math.floor(point.result / 10) * 10));
+  const maxResult = Math.max(100, ...outcomes.map((point) => Math.ceil(point.result / 10) * 10));
+  const range = Math.max(1, maxResult - minResult);
+  const maxProbability = Math.max(.01, ...outcomes.map((point) => point.probability));
+  const xFor = (value) => chartLeft + ((value - minResult) / range) * fullWidth;
+  const yFor = (value) => chartBottom - (value / maxProbability) * fullHeight * .82;
+  const plotted = outcomes.map((point) => [xFor(point.result), yFor(point.probability)]);
+  const chartLine = pathFor(plotted);
+  const zeroX = xFor(0);
+  const leftPoints = plotted.filter((point) => point[0] <= zeroX);
+  const rightPoints = plotted.filter((point) => point[0] >= zeroX);
+  const splitArea = (points, edgeX) => {
+    if (!points.length) return "";
+    const line = pathFor(points);
+    return `${line} L ${points.at(-1)[0].toFixed(2)} ${chartBottom} L ${edgeX.toFixed(2)} ${chartBottom} Z`;
+  };
+
+  document.querySelector("#chart-line").setAttribute("d", chartLine);
+  document.querySelector("#loss-area").setAttribute("d", splitArea(leftPoints, pointsLeftEdge(leftPoints)));
+  document.querySelector("#profit-area").setAttribute("d", splitArea(rightPoints, zeroX));
+  document.querySelector("#break-even-line").setAttribute("x1", zeroX);
+  document.querySelector("#break-even-line").setAttribute("x2", zeroX);
+  document.querySelector("#break-even-line").setAttribute("y1", chartTop);
+  document.querySelector("#break-even-line").setAttribute("y2", chartBottom);
+
+  const grid = document.querySelector("#chart-grid");
+  grid.replaceChildren();
+  for (const ratio of [.25, .5, .75, 1]) {
+    const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
+    line.setAttribute("x1", chartLeft);
+    line.setAttribute("x2", chartRight);
+    line.setAttribute("y1", chartBottom - ratio * fullHeight);
+    line.setAttribute("y2", chartBottom - ratio * fullHeight);
+    line.setAttribute("class", "grid-line");
+    grid.append(line);
+  }
+
+  const labels = document.querySelector("#chart-labels");
+  labels.replaceChildren();
+  for (const value of [minResult, Math.round(minResult + range / 3), Math.round(minResult + range * 2 / 3), maxResult]) {
+    const text = document.createElementNS("http://www.w3.org/2000/svg", "text");
+    text.setAttribute("x", xFor(value));
+    text.setAttribute("y", 259);
+    text.setAttribute("text-anchor", value === minResult ? "start" : value === maxResult ? "end" : "middle");
+    text.setAttribute("class", "axis-label");
+    text.textContent = `${value < 0 ? "−" : ""}${Math.abs(value)} €`;
+    labels.append(text);
+  }
+
+  const zeroLabel = document.createElementNS("http://www.w3.org/2000/svg", "text");
+  zeroLabel.setAttribute("x", zeroX);
+  zeroLabel.setAttribute("y", 24);
+  zeroLabel.setAttribute("text-anchor", "middle");
+  zeroLabel.setAttribute("class", "axis-label zero-label");
+  zeroLabel.textContent = "Break-even";
+  labels.append(zeroLabel);
+}
+
+function pointsLeftEdge(points) {
+  return points.length ? points[0][0] : 0;
+}
+
+function breakEvenGuests() {
+  for (let additional = 0; additional <= 30; additional += 1) {
+    const candidate = model(additional);
+    if (candidate.result >= 0) {
+      return candidate.guests;
+    }
+  }
+  return null;
+}
+
+function update() {
+  const additionalGuests = Number(participantSlider.value);
+  const includedPendingGuests = pendingToggle.checked ? constants.pendingGuests : 0;
+  const calculation = model(additionalGuests);
+  const outcomes = outcomeDistribution(additionalGuests, calculation);
+  const probabilities = probabilitiesFor(outcomes);
+
+  participantCount.textContent = additionalGuests;
+  participantSlider.style.setProperty("--progress", `${additionalGuests / 30 * 100}%`);
+  document.querySelector("#total-guests").textContent = `${calculation.guests} Gäste`;
+  document.querySelector("#participant-breakdown").textContent =
+    `${constants.confirmedGuests} bestätigt + ${includedPendingGuests} pending + ${additionalGuests} zusätzlich`;
+  document.querySelector("#expected-income").textContent = euro.format(calculation.expectedIncome);
+  document.querySelector("#expected-costs").textContent = euro.format(calculation.costs);
+  const expectedBid = constants.bidWeights.reduce(
+    (sum, bid) => sum + bid.amount * bid.weight,
+    0
+  );
+  document.querySelector("#expected-contribution").textContent = euro.format(
+    expectedBid - constants.variableCostPerGuest
+  );
+  const fixedCosts = selectedFixedCosts();
+  document.querySelector("#fixed-expense-total").textContent = euro.format(fixedCosts);
+  document.querySelector("#details-fixed-costs").textContent = euro.format(fixedCosts);
+  document.querySelector("#expected-result").textContent = formatSignedEuro(calculation.result);
+  document.querySelector("#loss-probability").textContent = percent.format(probabilities.loss);
+  document.querySelector("#break-even-probability").textContent = percent.format(probabilities.breakEven);
+  document.querySelector("#profit-probability").textContent = percent.format(probabilities.profit);
+
+  const verdict = document.querySelector("#verdict");
+  verdict.className = "verdict";
+  if (calculation.result < -10) {
+    verdict.textContent = "Verlust";
+    verdict.classList.add("loss");
+  } else if (calculation.result <= 10) {
+    verdict.textContent = "Kostendeckung";
+  } else {
+    verdict.textContent = "Gewinn";
+    verdict.classList.add("profit");
+  }
+
+  const requiredGuests = breakEvenGuests();
+  document.querySelector("#break-even-guests").textContent = requiredGuests
+    ? decimal.format(requiredGuests)
+    : "30,00+";
+
+  renderChart(outcomes);
+}
+
+async function loadRegistrations() {
+  const response = await fetch("/api/analytics/registrations", {
+    headers: { "x-analytics-password": registrationPassword }
+  });
+  const payload = await response.json();
+  if (!response.ok) throw new Error(payload.error || "Anmeldungen konnten nicht geladen werden.");
+
+  const amountCounts = new Map();
+  const confirmedAmounts = payload.confirmedAmounts || [];
+  confirmedAmounts.forEach((amountValue) => {
+    const amount = Number(amountValue);
+    if (amount > 0) amountCounts.set(amount, (amountCounts.get(amount) || 0) + 1);
+  });
+
+  constants.confirmedGuests = confirmedAmounts.length;
+  constants.confirmedIncome = confirmedAmounts.reduce((sum, amount) => sum + (Number(amount) || 0), 0);
+  const pendingAmounts = payload.pendingAmounts || [];
+  constants.pendingGuests = pendingAmounts.length;
+  constants.pendingIncome = pendingAmounts.reduce((sum, amount) => sum + (Number(amount) || 0), 0);
+  constants.bidWeights = [...amountCounts].map(([amount, count]) => ({
+    amount,
+    weight: count / confirmedAmounts.length
+  }));
+
+  document.querySelector("#confirmed-registration-count").textContent = String(confirmedAmounts.length);
+  document.querySelector("#confirmed-registration-income").textContent = euro.format(constants.confirmedIncome);
+  document.querySelector("#pending-registration-count").textContent = String(constants.pendingGuests);
+  document.querySelector("#pending-toggle-amount").textContent = `+ ${euro.format(constants.pendingIncome)}`;
+  document.querySelector("#pending-toggle-description").textContent =
+    `${constants.pendingGuests} offene 19:30-Anmeldung${constants.pendingGuests === 1 ? "" : "en"}`;
+  document.querySelector("#details-confirmed-income").textContent = euro.format(constants.confirmedIncome);
+  document.querySelector("#registration-sync-status").textContent =
+    payload.dataSource === "local"
+      ? "Lokale Testdaten · Im Deployment werden die echten D1-Anmeldungen angezeigt"
+      : "Live synchronisiert · Änderungen an Anmeldungen werden direkt übernommen";
+  update();
+}
+
+function unlock(reloadRegistrations = true) {
+  loginPanel.hidden = true;
+  calculator.hidden = false;
+  sessionStorage.setItem(sessionKey, "true");
+  if (reloadRegistrations) {
+    loadRegistrations().catch((error) => {
+      document.querySelector("#registration-sync-status").textContent = error.message;
+    });
+  }
+}
+
+loginForm.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  loginStatus.textContent = "";
+  const valid = await hashPassword(passwordInput.value) === passwordHash;
+  if (!valid) {
+    loginStatus.textContent = "Das Passwort stimmt nicht.";
+    passwordInput.select();
+    return;
+  }
+  registrationPassword = passwordInput.value;
+  sessionStorage.setItem(passwordKey, registrationPassword);
+  loginStatus.textContent = "Anmeldungen laden …";
+  try {
+    await loadRegistrations();
+  } catch (error) {
+    sessionStorage.removeItem(passwordKey);
+    registrationPassword = "";
+    loginStatus.textContent = error.message === "Unauthorized"
+      ? "Passwort stimmt nicht mit den Live-Anmeldungen überein."
+      : error.message;
+    return;
+  }
+  unlock(false);
+});
+
+logoutButton.addEventListener("click", () => {
+  sessionStorage.removeItem(sessionKey);
+  sessionStorage.removeItem(passwordKey);
+  registrationPassword = "";
+  calculator.hidden = true;
+  loginPanel.hidden = false;
+  loginForm.reset();
+  passwordInput.focus();
+});
+
+participantSlider.addEventListener("input", update);
+pendingToggle.addEventListener("change", update);
+costToggles.forEach((toggle) => toggle.addEventListener("change", update));
+fixedExpenseForm.addEventListener("submit", (event) => {
+  event.preventDefault();
+  const name = fixedExpenseName.value.trim();
+  const amount = Number(fixedExpenseAmount.value);
+  if (!name || !Number.isFinite(amount) || amount <= 0) return;
+
+  customFixedExpenses.push({ name, amount });
+  persistCustomFixedExpenses();
+  renderCustomFixedExpenses();
+  fixedExpenseForm.reset();
+  fixedExpenseName.focus();
+  update();
+});
+renderCustomFixedExpenses();
+
+if (sessionStorage.getItem(sessionKey) === "true" && registrationPassword) {
+  unlock();
+}
