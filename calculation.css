@@ -68,11 +68,22 @@ button {
   letter-spacing: .08em;
 }
 
-.brand-mark {
-  font-family: "Unifraktur", serif;
-  font-size: 25px;
-  line-height: 1;
-  color: #f4f4ee;
+.official-logo {
+  display: block;
+  width: 58px;
+  height: 34px;
+  object-fit: contain;
+}
+
+.page-title {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+}
+
+.page-title .official-logo {
+  width: 72px;
+  height: 46px;
 }
 
 .login-copy h1,

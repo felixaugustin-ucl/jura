@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#171717">
+    <title>Wild · Anmeldungen</title>
+    <link rel="stylesheet" href="/admin.css?v=3">
+  </head>
+  <body>
+    <main class="admin-shell">
+      <section class="login-panel" id="login-panel">
+        <div class="page-title">
+          <img class="official-logo" src="/wild-logo.png" alt="Wild">
+          <h1>Anmeldungen</h1>
+        </div>
+        <form id="login-form" class="login-form">
+          <label for="password">Passwort</label>
+          <input id="password" type="password" autocomplete="current-password" required>
+          <p class="status" id="login-status" aria-live="polite"></p>
+          <button type="submit">Öffnen</button>
+        </form>
+      </section>
+
+      <section class="dashboard" id="dashboard" hidden>
+        <header class="dashboard-header">
+          <div class="page-title">
+            <img class="official-logo" src="/wild-logo.png" alt="Wild">
+            <h1>Anmeldungen</h1>
+          </div>
+          <button class="logout-button" id="logout-button" type="button">Log Out</button>
+        </header>
+
+        <div class="summary" id="summary"></div>
+        <p class="status" id="dashboard-status" aria-live="polite"></p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Telefon</th>
+                <th>Slot</th>
+                <th>Beitrag</th>
+                <th>Status</th>
+                <th>Angemeldet</th>
+                <th>Aktionen</th>
+              </tr>
+            </thead>
+            <tbody id="registrations-body"></tbody>
+          </table>
+        </div>
+
+        <section class="faq-manager" aria-labelledby="faq-manager-title">
+          <div class="faq-manager-header">
+            <div>
+              <p class="eyebrow">Website-Inhalte</p>
+              <h2 id="faq-manager-title">FAQs</h2>
+              <p>Fragen hinzufügen, bearbeiten, verschieben oder entfernen.</p>
+            </div>
+            <button class="action-button" id="add-faq-button" type="button">FAQ hinzufügen</button>
+          </div>
+          <div class="faq-editor-list" id="faq-editor-list"></div>
+          <div class="faq-manager-footer">
+            <p class="status" id="faq-status" aria-live="polite"></p>
+            <button class="save-button" id="save-faq-button" type="button">FAQs speichern</button>
+          </div>
+        </section>
+      </section>
+    </main>
+    <script type="module" src="/admin.js?v=3"></script>
+  </body>
+</html>
