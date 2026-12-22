@@ -198,13 +198,27 @@ function expectedAdditionalIncome(additionalGuests) {
   return additionalGuests * expectedBid;
 }
 
+function variableCostForGuests(guests) {
+  const foodCost = guests * 4.011;
+  const beerCost = Math.ceil(guests * .7 * 1.5 / 5) * 5 * 3;
+  const wineCost = Math.ceil(guests * .55 * .6 / .75) * .75 * 8;
+  const mixerAmountPerType = guests * .7 * .5 / 4;
+  const mixerCost =
+    Math.ceil(mixerAmountPerType / 1.5) * 1.5 * 1.5 +
+    Math.ceil(mixerAmountPerType / 1.5) * 1.5 * 1 +
+    Math.ceil(mixerAmountPerType / 1) * 1 * 2 +
+    Math.ceil(mixerAmountPerType / 1.5) * 1.5 * 1.5;
+  return { total: foodCost + beerCost + wineCost + mixerCost, foodCost, beerCost, wineCost, mixerCost };
+}
+
 function model(additionalGuests) {
   const includedPendingGuests = pendingToggle.checked ? constants.pendingGuests : 0;
   const baseIncome = constants.confirmedIncome + (pendingToggle.checked ? constants.pendingIncome : 0);
   const guests = constants.confirmedGuests + includedPendingGuests + additionalGuests;
-  const costs = selectedFixedCosts() + guests * constants.variableCostPerGuest;
+  const variableCosts = variableCostForGuests(guests);
+  const costs = selectedFixedCosts() + variableCosts.total;
   const expectedIncome = baseIncome + expectedAdditionalIncome(additionalGuests);
-  return { guests, costs, expectedIncome, result: expectedIncome - costs, baseIncome };
+  return { guests, costs, expectedIncome, result: expectedIncome - costs, baseIncome, variableCosts };
 }
 
 function outcomeDistribution(additionalGuests, calculation) {
@@ -378,13 +392,22 @@ function update() {
     `${constants.confirmedGuests} bestätigt + ${includedPendingGuests} pending + ${additionalGuests} zusätzlich`;
   document.querySelector("#expected-income").textContent = euro.format(calculation.expectedIncome);
   document.querySelector("#expected-costs").textContent = euro.format(calculation.costs);
+  const averageVariableCost = calculation.guests
+    ? calculation.variableCosts.total / calculation.guests
+    : 0;
+  document.querySelector("#average-variable-cost").textContent = euro.format(averageVariableCost);
+  document.querySelector("#variable-cost-summary").textContent =
+    `Variable Kosten ansehen · ${euro.format(averageVariableCost)} pro Gast`;
+  document.querySelector("#beer-variable-cost").textContent = euro.format(calculation.variableCosts.beerCost);
+  document.querySelector("#wine-variable-cost").textContent = euro.format(calculation.variableCosts.wineCost);
+  document.querySelector("#mixer-variable-cost").textContent = euro.format(calculation.variableCosts.mixerCost);
   const expectedBid = constants.bidWeights.reduce(
     (sum, bid) => sum + bid.amount * bid.weight,
     0
   );
-  document.querySelector("#expected-contribution").textContent = euro.format(
-    expectedBid - constants.variableCostPerGuest
-  );
+  document.querySelector("#expected-contribution").textContent = calculation.guests
+    ? euro.format(expectedBid - (calculation.variableCosts.total / calculation.guests))
+    : euro.format(expectedBid - constants.variableCostPerGuest);
   const fixedCosts = selectedFixedCosts();
   document.querySelector("#fixed-expense-total").textContent = euro.format(fixedCosts);
   document.querySelector("#details-fixed-costs").textContent = euro.format(fixedCosts);
