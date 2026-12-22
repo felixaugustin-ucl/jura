@@ -485,7 +485,8 @@ const paymentAmount = document.querySelector("#payment-amount");
 const confirmationPending = document.querySelector("#confirmation-pending");
 const confirmationConfirmed = document.querySelector("#confirmation-confirmed");
 const signupNext = document.querySelector("#signup-next");
-let paymentUrl = "https://revolut.me/felix_augustin";
+const paymentBaseUrl = "https://revolut.me/felix_augustin/pocket/7dMVYT0As2";
+let paymentUrl = paymentBaseUrl;
 
 const slotDescriptions = {
   "19:30": "Für Essen und Drinks ist gesorgt: selbstgemachte Loaded Potatoes, Tacos und Jerk Chicken vom Holzkohlegrill. Dazu gibt's Bier, Wein ohne Ende und Champagner. Sag uns einfach im Notizfeld deiner Zahlung Bescheid, wenn du vegetarisch isst oder noch Wünsche hast. Falls du bis zum 21. absagen musst, bekommst du den vollen Betrag zurück.",
@@ -552,8 +553,12 @@ function updatePaymentLink() {
   const lastName = String(values.get("lastName") || "").trim();
   const amount = amountInput ? Number(amountInput.value) : 20;
   const note = [firstName, lastName].filter(Boolean).join(" ");
-  const encodedNote = encodeURIComponent(note);
-  paymentUrl = `https://revolut.me/felix_augustin?amount=${Math.round(amount * 100)}&currency=EUR&note=${encodedNote}`;
+  const url = new URL(paymentBaseUrl);
+  url.searchParams.set("amount", String(Math.round(amount * 100)));
+  url.searchParams.set("currency", "EUR");
+  if (note) url.searchParams.set("note", note);
+  else url.searchParams.delete("note");
+  paymentUrl = url.toString();
 }
 
 const paymentReactions = [
@@ -601,6 +606,10 @@ amountInput.addEventListener("input", () => {
   subtotal.textContent = `${Number(amountInput.value).toFixed(2).replace(".", ",")} €`;
   updateAmountPointer();
   updatePaymentLink();
+});
+
+["firstName", "lastName"].forEach((fieldName) => {
+  joinForm.elements[fieldName]?.addEventListener("input", updatePaymentLink);
 });
 
 let savedRegistrationId = null;
@@ -653,10 +662,12 @@ joinForm.addEventListener("submit", async (event) => {
   if (signupStep === 2) {
     const selectedSlot = document.querySelector('input[name="slot"]:checked')?.value;
     signupNext.disabled = true;
+    updatePaymentLink();
     try {
       await saveRegistration();
       if (selectedSlot === "19:30") {
-        window.open(paymentUrl, "_blank", "noopener,noreferrer");
+        window.location.assign(paymentUrl);
+        return;
       }
       showSignupStep(3);
     } catch (error) {
