@@ -96,6 +96,10 @@ export default {
     }
 
     if (url.pathname === "/calculation" || url.pathname === "/calculation/") {
+      return Response.redirect(new URL("/analytics", request.url), 308);
+    }
+
+    if (url.pathname === "/analytics" || url.pathname === "/analytics/") {
       const calculationUrl = new URL("/calculation.html", request.url);
       return env.ASSETS.fetch(new Request(calculationUrl.toString(), request));
     }
