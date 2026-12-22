@@ -177,10 +177,11 @@ function initializeEditableExpenses() {
 
     const finish = () => {
       if (!row.classList.contains("editing")) return;
+      const amountInputValue = amountText.querySelector("input")?.value;
       const next = {
         name: nameText.querySelector("input")?.value.trim() || nameText.dataset.value,
         note: noteText.querySelector("input")?.value.trim() || noteText.dataset.value,
-        amount: Math.max(0, Number(amountText.querySelector("input")?.value) || Number(amountText.dataset.amount))
+        amount: Math.max(0, amountInputValue === "" ? Number(amountText.dataset.amount) : Number(amountInputValue))
       };
       fixedExpenseOverrides[id] = next;
       nameText.textContent = next.name;
