@@ -834,8 +834,11 @@ input[type="range"]::-moz-range-thumb {
 
 .toggle-item input[type="checkbox"] {
   position: absolute;
-  opacity: 0;
-  pointer-events: none;
+  width: 34px;
+  height: 18px;
+  opacity: 0.001;
+  cursor: pointer;
+  z-index: 1;
 }
 
 .toggle {
