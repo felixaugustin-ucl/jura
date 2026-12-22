@@ -225,6 +225,14 @@ function initializeEditableExpenses() {
       nameInput.focus();
       nameInput.select();
     });
+
+    const visualToggle = row.querySelector(".toggle");
+    visualToggle?.addEventListener("click", (event) => {
+      event.preventDefault();
+      event.stopPropagation();
+      toggle.checked = !toggle.checked;
+      toggle.dispatchEvent(new Event("change", { bubbles: true }));
+    });
   });
 }
 
