@@ -158,33 +158,71 @@ function renderCustomFixedExpenses() {
 function initializeEditableExpenses() {
   document.querySelectorAll("[data-expense-id]").forEach((row) => {
     const id = row.dataset.expenseId;
-    const nameInput = row.querySelector(".expense-name-input");
-    const noteInput = row.querySelector(".expense-note-input");
-    const amountInput = row.querySelector(".expense-amount-input input");
+    const nameText = row.querySelector(".expense-name");
+    const noteText = row.querySelector(".expense-note");
+    const amountText = row.querySelector(".expense-amount");
+    const editButton = row.querySelector(".edit-expense");
     const toggle = row.querySelector("[data-cost]");
     const override = fixedExpenseOverrides[id] || {};
 
-    if (nameInput && override.name) nameInput.value = override.name;
-    if (noteInput && override.note) noteInput.value = override.note;
-    if (amountInput && Object.hasOwn(override, "amount") && Number.isFinite(Number(override.amount))) {
-      amountInput.value = String(override.amount);
+    if (nameText && override.name) nameText.textContent = override.name;
+    if (noteText && override.note) noteText.textContent = override.note;
+    if (amountText && Object.hasOwn(override, "amount") && Number.isFinite(Number(override.amount))) {
+      amountText.dataset.amount = String(override.amount);
+      amountText.textContent = euro.format(override.amount);
       if (toggle) toggle.dataset.cost = String(override.amount);
     }
+    nameText.dataset.value = nameText.textContent.trim();
+    noteText.dataset.value = noteText.textContent.trim();
 
-    const save = () => {
-      fixedExpenseOverrides[id] = {
-        name: nameInput?.value.trim() || "",
-        note: noteInput?.value.trim() || "",
-        amount: Math.max(0, Number(amountInput?.value) || 0)
+    const finish = () => {
+      if (!row.classList.contains("editing")) return;
+      const next = {
+        name: nameText.querySelector("input")?.value.trim() || nameText.dataset.value,
+        note: noteText.querySelector("input")?.value.trim() || noteText.dataset.value,
+        amount: Math.max(0, Number(amountText.querySelector("input")?.value) || Number(amountText.dataset.amount))
       };
-      if (toggle) toggle.dataset.cost = String(fixedExpenseOverrides[id].amount);
+      fixedExpenseOverrides[id] = next;
+      nameText.textContent = next.name;
+      noteText.textContent = next.note;
+      nameText.dataset.value = next.name;
+      noteText.dataset.value = next.note;
+      amountText.dataset.amount = String(next.amount);
+      amountText.textContent = euro.format(next.amount);
+      if (toggle) toggle.dataset.cost = String(next.amount);
       persistFixedExpenseOverrides();
+      row.classList.remove("editing");
       update();
     };
 
-    row.querySelectorAll("input[type='text'], input[type='number']").forEach((input) => {
-      input.addEventListener("click", (event) => event.stopPropagation());
-      input.addEventListener("input", save);
+    editButton?.addEventListener("click", (event) => {
+      event.preventDefault();
+      event.stopPropagation();
+      row.classList.add("editing");
+      nameText.innerHTML = `<input class="expense-name-input" value="">`;
+      noteText.innerHTML = `<input class="expense-note-input" value="">`;
+      amountText.innerHTML = `<input class="expense-amount-value" type="number" min="0" max="10000" step="0.01"><span>€</span>`;
+      const nameInput = nameText.querySelector("input");
+      const noteInput = noteText.querySelector("input");
+      const amountInput = amountText.querySelector("input");
+      nameInput.value = fixedExpenseOverrides[id]?.name || nameText.dataset.value || "";
+      noteInput.value = fixedExpenseOverrides[id]?.note || noteText.dataset.value || "";
+      amountInput.value = fixedExpenseOverrides[id]?.amount ?? amountText.dataset.amount ?? "0";
+      [nameInput, noteInput, amountInput].forEach((input) => {
+        input.addEventListener("keydown", (keyEvent) => {
+          if (keyEvent.key === "Enter") {
+            keyEvent.preventDefault();
+            finish();
+          }
+        });
+        input.addEventListener("blur", () => {
+          window.setTimeout(() => {
+            if (!row.contains(document.activeElement)) finish();
+          });
+        });
+      });
+      nameInput.focus();
+      nameInput.select();
     });
   });
 }

@@ -176,44 +176,49 @@
             </div>
             <div class="fixed-expense-list">
               <div class="fixed-expense-row" data-expense-id="torches">
-                <input class="expense-name-input" type="text" value="Fackeln" aria-label="Fixkostenname für Fackeln">
-                <input class="expense-note-input" type="text" value="Bereits ausgegeben" aria-label="Hinweis für Fackeln">
-                <label class="expense-amount-input"><input type="number" min="0" max="10000" step="0.01" value="22" aria-label="Betrag Fackeln"><span>€</span></label>
+                <div class="expense-copy"><strong class="expense-name">Fackeln</strong><small class="expense-note">Bereits ausgegeben</small></div>
+                <strong class="expense-amount" data-amount="22">22,00 €</strong>
+                <button class="edit-expense" type="button" aria-label="Fackeln bearbeiten">✎</button>
               </div>
               <div class="fixed-expense-row" data-expense-id="spirits">
-                <input class="expense-name-input" type="text" value="Grey Goose + Kahlúa" aria-label="Fixkostenname für Grey Goose + Kahlúa">
-                <input class="expense-note-input" type="text" value="Bereits gekauft" aria-label="Hinweis für Grey Goose + Kahlúa">
-                <label class="expense-amount-input"><input type="number" min="0" max="10000" step="0.01" value="70" aria-label="Betrag Grey Goose + Kahlúa"><span>€</span></label>
+                <div class="expense-copy"><strong class="expense-name">Grey Goose + Kahlúa</strong><small class="expense-note">Bereits gekauft</small></div>
+                <strong class="expense-amount" data-amount="70">70,00 €</strong>
+                <button class="edit-expense" type="button" aria-label="Grey Goose + Kahlúa bearbeiten">✎</button>
               </div>
             </div>
             <div class="toggle-list fixed-cost-toggles">
               <label class="toggle-item" data-expense-id="charcoal">
-                <span><input class="expense-name-input" type="text" value="Grillkohle" aria-label="Fixkostenname für Grillkohle"><input class="expense-note-input" type="text" value="Noch zu kaufen" aria-label="Hinweis für Grillkohle"></span>
-                <span class="toggle-price expense-amount-input"><input type="number" min="0" max="10000" step="0.01" value="15" aria-label="Betrag Grillkohle"><span>€</span></span>
+                <span class="expense-copy"><strong class="expense-name">Grillkohle</strong><small class="expense-note">Noch zu kaufen</small></span>
+                <strong class="expense-amount toggle-price" data-amount="15">15,00 €</strong>
+                <button class="edit-expense" type="button" aria-label="Grillkohle bearbeiten">✎</button>
                 <input type="checkbox" data-cost="15">
                 <span class="toggle" aria-hidden="true"></span>
               </label>
               <label class="toggle-item" data-expense-id="sound">
-                <span><input class="expense-name-input" type="text" value="Musikanlage" aria-label="Fixkostenname für Musikanlage"><input class="expense-note-input" type="text" value="1 Nacht" aria-label="Hinweis für Musikanlage"></span>
-                <span class="toggle-price expense-amount-input"><input type="number" min="0" max="10000" step="0.01" value="70" aria-label="Betrag Musikanlage"><span>€</span></span>
+                <span class="expense-copy"><strong class="expense-name">Musikanlage</strong><small class="expense-note">1 Nacht</small></span>
+                <strong class="expense-amount toggle-price" data-amount="70">70,00 €</strong>
+                <button class="edit-expense" type="button" aria-label="Musikanlage bearbeiten">✎</button>
                 <input type="checkbox" data-cost="70">
                 <span class="toggle" aria-hidden="true"></span>
               </label>
               <label class="toggle-item" data-expense-id="champagne">
-                <span><input class="expense-name-input" type="text" value="Champagner" aria-label="Fixkostenname für Champagner"><input class="expense-note-input" type="text" value="Optional" aria-label="Hinweis für Champagner"></span>
-                <span class="toggle-price expense-amount-input"><input type="number" min="0" max="10000" step="0.01" value="80" aria-label="Betrag Champagner"><span>€</span></span>
+                <span class="expense-copy"><strong class="expense-name">Champagner</strong><small class="expense-note">Optional</small></span>
+                <strong class="expense-amount toggle-price" data-amount="80">80,00 €</strong>
+                <button class="edit-expense" type="button" aria-label="Champagner bearbeiten">✎</button>
                 <input type="checkbox" data-cost="80">
                 <span class="toggle" aria-hidden="true"></span>
               </label>
               <label class="toggle-item" data-expense-id="gin">
-                <span><input class="expense-name-input" type="text" value="Zwei Gin-Flaschen" aria-label="Fixkostenname für Zwei Gin-Flaschen"><input class="expense-note-input" type="text" value="Optional" aria-label="Hinweis für Zwei Gin-Flaschen"></span>
-                <span class="toggle-price expense-amount-input"><input type="number" min="0" max="10000" step="0.01" value="35" aria-label="Betrag Gin-Flaschen"><span>€</span></span>
+                <span class="expense-copy"><strong class="expense-name">Zwei Gin-Flaschen</strong><small class="expense-note">Optional</small></span>
+                <strong class="expense-amount toggle-price" data-amount="35">35,00 €</strong>
+                <button class="edit-expense" type="button" aria-label="Zwei Gin-Flaschen bearbeiten">✎</button>
                 <input type="checkbox" data-cost="35">
                 <span class="toggle" aria-hidden="true"></span>
               </label>
               <label class="toggle-item" data-expense-id="osborne">
-                <span><input class="expense-name-input" type="text" value="Osborne zusätzlich" aria-label="Fixkostenname für Osborne zusätzlich"><input class="expense-note-input" type="text" value="Optional" aria-label="Hinweis für Osborne zusätzlich"></span>
-                <span class="toggle-price expense-amount-input"><input type="number" min="0" max="10000" step="0.01" value="18" aria-label="Betrag Osborne zusätzlich"><span>€</span></span>
+                <span class="expense-copy"><strong class="expense-name">Osborne zusätzlich</strong><small class="expense-note">Optional</small></span>
+                <strong class="expense-amount toggle-price" data-amount="18">18,00 €</strong>
+                <button class="edit-expense" type="button" aria-label="Osborne zusätzlich bearbeiten">✎</button>
                 <input type="checkbox" data-cost="18">
                 <span class="toggle" aria-hidden="true"></span>
               </label>
@@ -283,7 +288,7 @@
 
       </section>
     </main>
-    <script src="/calculation.js?v=5"></script>
+    <script src="/calculation.js?v=6"></script>
     <script type="module" src="/header-logo.js?v=1"></script>
   </body>
 </html>
