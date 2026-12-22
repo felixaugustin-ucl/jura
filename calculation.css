@@ -604,10 +604,15 @@ input[type="range"]::-moz-range-thumb {
 
 .expense-name-input {
   width: 100%;
+  min-height: 22px;
+  color: #ddd;
+  font-size: 14px;
   font-weight: 500;
 }
 
 .expense-note-input {
+  width: 100%;
+  min-height: 18px;
   color: var(--muted);
   font-size: 11px;
 }
@@ -621,6 +626,9 @@ input[type="range"]::-moz-range-thumb {
 
 .expense-amount-input input {
   width: 74px;
+  min-height: 24px;
+  color: #ccc;
+  font-size: 12px;
   text-align: right;
   appearance: textfield;
 }
@@ -864,6 +872,15 @@ input[type="range"]::-moz-range-thumb {
 .toggle-item input:focus-visible + .toggle {
   outline: 2px solid #fff;
   outline-offset: 4px;
+}
+
+.toggle-item > span:first-child {
+  min-width: 0;
+}
+
+.toggle-item .expense-name-input,
+.toggle-item .expense-note-input {
+  display: block;
 }
 
 details {
