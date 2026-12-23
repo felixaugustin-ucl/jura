@@ -25,9 +25,10 @@ const constants = {
   pendingIncome: 0,
   fixedExpenses: [
     { id: "torches", name: "Fackeln", amount: 22 },
-    { id: "spirits", name: "Grey Goose + Kahlúa", amount: 70 }
+    { id: "spirits", name: "Grey Goose + Kahlúa", amount: 70 },
+    { id: "condiments", name: "Condiments: Bacon, Schnittlauch, Salsa & Rotkohl", amount: 20 }
   ],
-  variableCostPerGuest: 10.326,
+  variableCostPerGuest: 8.915,
   bidWeights: []
 };
 let customFixedExpenses = loadCustomFixedExpenses();
@@ -246,16 +247,11 @@ function expectedAdditionalIncome(additionalGuests) {
 }
 
 function variableCostForGuests(guests) {
-  const foodCost = guests * 4.011;
-  const beerCost = Math.ceil(guests * .7 * 1.5 / 5) * 5 * 3;
-  const wineCost = Math.ceil(guests * .55 * .6 / .75) * .75 * 8;
-  const mixerAmountPerType = guests * .75 / 4;
-  const mixerCost =
-    (guests ? Math.max(6, Math.ceil(mixerAmountPerType / 1.5)) : 0) * 1.5 * 1.5 +
-    (guests ? Math.max(6, Math.ceil(mixerAmountPerType / 1.5)) : 0) * 1.5 * 1 +
-    (guests ? Math.ceil(mixerAmountPerType / 1) : 0) * 1 * 2 +
-    (guests ? Math.ceil(mixerAmountPerType / 1.5) : 0) * 1.5 * 1.5;
-  return { total: foodCost + beerCost + wineCost + mixerCost, foodCost, beerCost, wineCost, mixerCost };
+  const foodCost = guests * 3.195;
+  const beerCost = guests * 3.15;
+  const wineCost = guests * 1.32;
+  const mixerCost = guests * 1.25;
+  return { total: guests * constants.variableCostPerGuest, foodCost, beerCost, wineCost, mixerCost };
 }
 
 function model(additionalGuests) {
@@ -390,21 +386,16 @@ function renderShoppingList(guests) {
   const items = [
     { name: "Hähnchen", need: guests * .3, pack: 1, suffix: "Stück", unit: "Stück", packPrice: 7.5 },
     { name: "Kartoffeln", need: guests * .25, pack: 2.5, suffix: "Säcke", unit: "kg", oneSuffix: "Sack", packLabel: "2,5-kg-Sack", packPrice: 3 },
-    { name: "Schnittlauch", need: guests * .08, pack: 1, suffix: "Bündel", unit: "Bund", packPrice: 1.2 },
     { name: "Sour Cream", need: guests * .15, pack: 1, suffix: "Becher", unit: "Becher", packPrice: 1.5 },
-    { name: "Bacon", need: guests * .04, pack: .5, suffix: "Packs", unit: "kg", oneSuffix: "Pack", packLabel: "500-g-Pack", packPrice: 5 },
     { name: "Butter", need: guests * .015, pack: .25, suffix: "Packs", unit: "kg", oneSuffix: "Pack", packLabel: "250-g-Pack", packPrice: 2 },
     { name: "Tacos", need: guests * 1.5, pack: 12, suffix: "Packs", unit: "Stück", oneSuffix: "Pack", packLabel: "12er-Pack", packPrice: 2.4 },
-    { name: "Salsa", need: guests * .08, pack: 1, suffix: "Portionen", unit: "Portionen", oneSuffix: "Portion", packPrice: 2.5 },
-    { name: "Rotkohl-Slaw", need: guests * .08, pack: 1, suffix: "Portionen", unit: "Portionen", oneSuffix: "Portion", packPrice: 1.5 },
     { name: "Bier", need: guests * .7 * 1.5, pack: 5, suffix: "Fässer", unit: "l", oneSuffix: "Fass", packLabel: "5-l-Fass", packPrice: 15 },
-    { name: "Wein", need: guests * .55 * .6, pack: .75, suffix: "Flaschen", unit: "l", oneSuffix: "Flasche", packLabel: "0,75-l-Flasche", packPrice: 6 },
-    { name: "Cola", need: guests * .75 / 4, pack: 1.5, minimumPacks: 6, suffix: "Flaschen", unit: "l", oneSuffix: "Flasche", packLabel: "1,5-l-Flasche · mindestens 6er-Pack" },
-    { name: "Soda", need: guests * .75 / 4, pack: 1.5, minimumPacks: 6, suffix: "Flaschen", unit: "l", oneSuffix: "Flasche", packLabel: "1,5-l-Flasche · mindestens 6er-Pack", packPrice: 1.5 },
-    { name: "Tonic Water", need: guests * .75 / 4, pack: 1, suffix: "Flaschen", unit: "l", oneSuffix: "Flasche", packLabel: "1-l-Flasche", packPrice: 2 },
-    { name: "Sprite", need: guests * .75 / 4, pack: 1.5, suffix: "Flaschen", unit: "l", oneSuffix: "Flasche", packLabel: "1,5-l-Flasche", packPrice: 2.25 }
+    { name: "Wein", need: guests * .55 * .3, pack: .75, suffix: "Flaschen", unit: "l", oneSuffix: "Flasche", packLabel: "0,75-l-Flasche", packPrice: 6 },
+    { name: "Cola", need: guests * .75 / 3, pack: 1.5, minimumPacks: 6, suffix: "Flaschen", unit: "l", oneSuffix: "Flasche", packLabel: "1,5-l-Flasche · mindestens 6er-Pack", packPrice: 2.25 },
+    { name: "Tonic Water", need: guests * .75 / 3, pack: 1, suffix: "Flaschen", unit: "l", oneSuffix: "Flasche", packLabel: "1-l-Flasche", packPrice: 2 },
+    { name: "Sprite", need: guests * .75 / 3, pack: 1.5, suffix: "Flaschen", unit: "l", oneSuffix: "Flasche", packLabel: "1,5-l-Flasche", packPrice: 2.25 },
+    { name: "Condiments-Paket", need: guests ? 1 : 0, pack: 1, suffix: "Paket", unit: "Paket", oneSuffix: "Paket", packLabel: "Bacon, Schnittlauch, Salsa & Rotkohl", packPrice: 20 }
   ];
-  items[11].packPrice = 2.25;
 
   const list = document.querySelector("#shopping-list");
   list.replaceChildren();
@@ -441,22 +432,15 @@ function update() {
     `${constants.confirmedGuests} bestätigt + ${includedPendingGuests} pending + ${additionalGuests} zusätzlich`;
   document.querySelector("#expected-income").textContent = euro.format(calculation.expectedIncome);
   document.querySelector("#expected-costs").textContent = euro.format(calculation.costs);
-  const averageVariableCost = calculation.guests
-    ? calculation.variableCosts.total / calculation.guests
-    : 0;
-  document.querySelector("#average-variable-cost").textContent = euro.format(averageVariableCost);
+  const averageVariableCost = constants.variableCostPerGuest;
   document.querySelector("#variable-cost-summary").textContent =
     `Variable Kosten ansehen · ${euro.format(averageVariableCost)} pro Gast`;
-  document.querySelector("#beer-variable-cost").textContent = euro.format(calculation.variableCosts.beerCost);
-  document.querySelector("#wine-variable-cost").textContent = euro.format(calculation.variableCosts.wineCost);
-  document.querySelector("#mixer-variable-cost").textContent = euro.format(calculation.variableCosts.mixerCost);
   const expectedBid = constants.bidWeights.reduce(
     (sum, bid) => sum + bid.amount * bid.weight,
     0
   );
-  document.querySelector("#expected-contribution").textContent = calculation.guests
-    ? euro.format(expectedBid - (calculation.variableCosts.total / calculation.guests))
-    : euro.format(expectedBid - constants.variableCostPerGuest);
+  document.querySelector("#expected-contribution").textContent =
+    euro.format(expectedBid - constants.variableCostPerGuest);
   const fixedCosts = selectedFixedCosts();
   document.querySelector("#fixed-expense-total").textContent = euro.format(fixedCosts);
   document.querySelector("#details-fixed-costs").textContent = euro.format(fixedCosts);

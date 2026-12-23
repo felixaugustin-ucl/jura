@@ -135,8 +135,8 @@
               <h2>Fixkosten</h2>
               <p class="fixed-cost-explanation">
                 Fixkosten fallen unabhängig von der Teilnehmerzahl an und müssen zuerst gedeckt werden.
-                Pro zusätzlichem Gast entstehen im aktuellen Szenario <span id="average-variable-cost">—</span> variable Kosten.
-                Dafür werden Bier, Wein und Mixer auf echte Einkaufsgrößen aufgerundet. Vom aktuellen erwarteten Beitrag
+                Pro zusätzlichem Gast entstehen theoretisch 8,915 € variable Kosten.
+                Die Einkaufsliste zeigt daneben die auf ganze Packungen aufgerundete Menge. Vom aktuellen erwarteten Beitrag
                 bleiben daher im Mittel <span id="expected-contribution">—</span> Deckungsbeitrag für die Fixkosten; der Break-even ist erreicht,
                 wenn diese Deckungsbeiträge die ausgewählten Fixkosten tragen.
               </p>
@@ -144,25 +144,22 @@
           </div>
 
           <details class="variable-cost-details">
-            <summary id="variable-cost-summary">Variable Kosten ansehen · — pro Gast</summary>
+            <summary id="variable-cost-summary">Variable Kosten ansehen · 8,915 € pro Gast</summary>
             <div class="details-content variable-cost-list">
               <p><span>Hähnchen</span><strong>2,250 €</strong></p>
               <p><span>Kartoffeln</span><strong>0,300 €</strong></p>
-              <p><span>Schnittlauch</span><strong>0,096 €</strong></p>
               <p><span>Sour Cream</span><strong>0,225 €</strong></p>
-              <p><span>Bacon</span><strong>0,400 €</strong></p>
               <p><span>Butter</span><strong>0,120 €</strong></p>
               <p><span>Tacos</span><strong>0,300 €</strong></p>
-              <p><span>Ananas-Mango-Salsa</span><strong>0,200 €</strong></p>
-              <p><span>Rotkohl-Slaw</span><strong>0,120 €</strong></p>
-              <p><span>Bier · ganze 5-l-Fässer</span><strong id="beer-variable-cost">—</strong></p>
-              <p><span>Wein · ganze 0,75-l-Flaschen</span><strong id="wine-variable-cost">—</strong></p>
-              <p><span>Mixer · reale Flaschenmengen</span><strong id="mixer-variable-cost">—</strong></p>
+              <p><span>Bier · 70 % × 1,5 l</span><strong>3,150 €</strong></p>
+              <p><span>Wein · 55 % × 0,3 l</span><strong>1,320 €</strong></p>
+              <p><span>Cola, Tonic & Sprite · je 0,25 l</span><strong>1,250 €</strong></p>
               <p class="details-note">
                 Konservative Schätzung für die ganze Nacht: erwartete Mengen über alle 19:30-Gäste.
-                Die Kosten oben sind die tatsächlich nötigen Einkaufs-Packungen im aktuellen Szenario.
-                Mixer werden zu gleichen Teilen aus Cola, Soda, Tonic und Sprite zusammengesetzt.
-                Für die Kalkulation gelten 1,50 €/l Cola und Sprite, 1,00 €/l Soda und 2,00 €/l Tonic.
+                Das sind theoretische Durchschnittskosten. Die Einkaufsliste zeigt den theoretischen Bedarf
+                und daneben die auf ganze Packungen aufgerundete reale Menge.
+                Soda ist aus den variablen Kosten entfernt.
+                Bacon, Schnittlauch, Salsa und Rotkohl sind als 20-€-Condiments-Paket in den Fixkosten enthalten.
                 21:30-Gäste sind vollständig ausgeschlossen: Sie essen nicht und bringen eigene Getränke mit.
                 Spirituosen sind ebenfalls nicht eingerechnet.
               </p>
@@ -172,9 +169,14 @@
           <section class="fixed-expenses" aria-labelledby="fixed-expenses-title">
             <div class="subsection-heading">
               <h3 id="fixed-expenses-title">Fixkosten gesamt</h3>
-              <strong id="fixed-expense-total">92,00 €</strong>
+              <strong id="fixed-expense-total">112,00 €</strong>
             </div>
             <div class="fixed-expense-list">
+              <div class="fixed-expense-row" data-expense-id="condiments">
+                <div class="expense-copy"><strong class="expense-name">Condiments-Paket</strong><small class="expense-note">Bacon, Schnittlauch, Salsa & Rotkohl</small></div>
+                <strong class="expense-amount" data-amount="20">20,00 €</strong>
+                <button class="edit-expense" type="button" aria-label="Condiments-Paket bearbeiten">✎</button>
+              </div>
               <div class="fixed-expense-row" data-expense-id="torches">
                 <div class="expense-copy"><strong class="expense-name">Fackeln</strong><small class="expense-note">Bereits ausgegeben</small></div>
                 <strong class="expense-amount" data-amount="22">22,00 €</strong>
@@ -270,7 +272,7 @@
             <summary>Bereits eingerechnet</summary>
             <div class="details-content">
               <p><span>Bestätigte 19:30-Beiträge</span><strong id="details-confirmed-income">—</strong></p>
-              <p><span>Gewählte Fixkosten</span><strong id="details-fixed-costs">92,00 €</strong></p>
+              <p><span>Gewählte Fixkosten</span><strong id="details-fixed-costs">112,00 €</strong></p>
               <p class="details-note">Kostendeckung gilt bei einem Ergebnis zwischen −10 € und +10 €.</p>
             </div>
           </details>
