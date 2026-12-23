@@ -361,7 +361,7 @@ function renderChart(outcomes) {
 
   const zeroLabel = document.createElementNS("http://www.w3.org/2000/svg", "text");
   zeroLabel.setAttribute("x", zeroX);
-  zeroLabel.setAttribute("y", 24);
+  zeroLabel.setAttribute("y", 12);
   zeroLabel.setAttribute("text-anchor", "middle");
   zeroLabel.setAttribute("class", "axis-label zero-label");
   zeroLabel.textContent = "Break-even";
